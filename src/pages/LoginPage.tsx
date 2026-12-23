@@ -50,7 +50,7 @@ export function LoginPage() {
     <div className="grid min-h-dvh place-items-center bg-canvas p-3 sm:p-6" style={{ backgroundImage: "var(--wood-light)" }}>
       <main className="work-login grid w-full max-w-[1520px] overflow-hidden bg-surface md:min-h-[min(800px,calc(100dvh-3rem))]">
         <header className="work-plate flex flex-col justify-between gap-9 p-6 sm:p-9 lg:p-14">
-          <Link to="/" className="work-brand text-3xl">WoodCraft <span className="block font-sans text-xs font-normal tracking-normal">Solvio.AI Care Portal · Kembali ke beranda</span></Link>
+          <Link to="/" className="work-brand text-3xl">Solvio <span className="block font-sans text-xs font-normal tracking-normal">Care Portal · Kembali ke beranda</span></Link>
           <div>
             <h1 className="work-login-title work-entry max-w-[12ch]">Meja kerja purnajual furnitur</h1>
             <p className="work-rail-note mt-5 max-w-[39ch] text-sm leading-relaxed sm:text-base">

@@ -1,21 +1,65 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, Leaf, Menu, Search, ShieldCheck, ShoppingBag, Truck, X } from 'lucide-react';
+import Lenis from 'lenis';
+import { ArrowRight, ArrowUp, Award, Leaf, Menu, Search, ShieldCheck, ShoppingBag, Truck, X } from 'lucide-react';
 import { KitoMascot } from '../components/KitoMascot';
 import { useAuth } from '../context/AuthContext';
+import { useLandingScroll } from '../hooks/useLandingScroll';
+import { useReveal } from '../hooks/useReveal';
 import './landing.css';
 
 const collections = [
-  { name: 'Modular Shelving Units', kind: 'shelves', description: 'A place for the things you keep.', modules: 'Open shelving / flexible layouts' },
-  { name: 'Living Room Systems', kind: 'living', description: 'Make room for everyday living.', modules: 'Low storage / living room' },
-  { name: 'Bedroom Modular Storage', kind: 'bedroom', description: 'A little order. A quieter room.', modules: 'Closed storage / bedroom' },
+  {
+    name: 'Modular Shelving Units',
+    image: 'woodcraft-shelving.webp',
+    alt: 'Open walnut shelving with books and a ceramic vase.',
+    modules: 'Open shelving',
+    description: 'Group open bays for the books and ceramics you want to keep in view.',
+  },
+  {
+    name: 'Living Room Systems',
+    image: 'woodcraft-living.webp',
+    alt: 'Low walnut sideboard with an open center bay beside a linen sofa.',
+    modules: 'Low storage',
+    description: 'Leave a bay open for the pieces you use often. Close the doors on the rest.',
+  },
+  {
+    name: 'Bedroom Modular Storage',
+    image: 'woodcraft-bedroom.webp',
+    alt: 'Walnut wardrobe and matching drawers beside a linen-covered bed.',
+    modules: 'Closed storage',
+    description: 'Pair hanging space with drawers for folded clothes and linens.',
+  },
 ];
+
+const features = [
+  { Icon: Leaf, label: 'Natural wood', detail: 'Warm grain and texture' },
+  { Icon: Award, label: 'Modular design', detail: 'Individual components' },
+  { Icon: Truck, label: 'Flat-pack assembly', detail: 'A parts list for each item' },
+  { Icon: ShieldCheck, label: 'Warranty review', detail: 'Eligibility checked per case' },
+];
+
 const steps = [
-  ['Report Issue', 'Catat pesanan, komponen hilang atau rusak, dan bukti foto.'],
-  ['AI Investigation', 'KITO memeriksa BOM, garansi, serta alternatif stok atau slot teknisi.'],
-  ['Supervisor Approval', 'Supervisor meninjau proposal sebelum reservasi atau permintaan layanan dibuat.'],
-  ['Fast Fulfillment', 'Supervisor mengonfirmasi penyelesaian secara manual. Bukan pelacakan kurir live.'],
+  ['Log the part issue', 'Find the order and record which part is missing or damaged. Add photos for the review.'],
+  ['Check the part and warranty', 'KITO checks the bill of materials and warranty, then looks for stock or a technician slot.'],
+  ['Review the proposal', 'A supervisor reviews the proposal before any reservation or service request.'],
+  ['Confirm completion', 'A supervisor confirms when the replacement or service is complete.'],
 ];
+
+const workflow = [
+  ['Identify the component', 'BOM match: LEG-001 · Table leg'],
+  ['Check warranty eligibility', 'Core decision: ELIGIBLE'],
+  ['Check another warehouse', 'The first warehouse has no stock, so KITO checks WH-JKT-02 in the same run.'],
+  ['Review the proposal', 'A supervisor must approve it before Core reserves stock or creates a service request.'],
+];
+
+const navigation = [
+  ['home', 'Home'],
+  ['products', 'Products'],
+  ['gallery', 'Gallery'],
+  ['about', 'About'],
+  ['contact', 'Contact'],
+] as const;
 
 export function LandingPage() {
   const { user } = useAuth();
@@ -24,13 +68,27 @@ export function LandingPage() {
   const [panel, setPanel] = useState<'search' | 'cart' | null>(null);
   const [query, setQuery] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
+  const page = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const visibleCollections = collections.filter((item) => item.name.toLowerCase().includes(appliedQuery.toLowerCase()));
+  const { scrolled, activeSection, highlightedSection, selectSection, surface } = useLandingScroll(page);
+  useReveal(page, appliedQuery);
+
+  useEffect(() => {
+    const scroller = new Lenis({
+      autoRaf: true,
+      lerp: 0.16,
+      respectReducedMotion: true,
+      virtualScroll: ({ deltaX, deltaY, event }) =>
+        !dialog.current?.open && !event.shiftKey && Math.abs(deltaY) > Math.abs(deltaX),
+    });
+    return () => scroller.destroy();
+  }, []);
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'WoodCraft | Furniture & Solvio.AI Care';
+    document.title = 'Solvio | Furniture & After-Sales Care';
     return () => { document.title = previousTitle; };
   }, []);
   useEffect(() => {
@@ -45,72 +103,178 @@ export function LandingPage() {
   }
 
   return (
-    <div className="woodcraft">
-      <a className="wc-skip" href="#woodcraft-main">Langsung ke konten</a>
-      <section className="wc-opening" id="home" aria-label="WoodCraft furniture">
-        <img className="wc-room" src="/images/woodcraft-room-photo-v2.png" width="1672" height="941" fetchPriority="high" alt="Visual fotorealistis ruang walnut dengan kursi kayu berlapis linen, meja kayu bundar, dan cahaya sore. Gambar hasil generasi." />
-        <header className="wc-header">
-          <a href="#home" className="wc-brand"><Leaf aria-hidden="true" /><span>WoodCraft<small>Powered by Solvio.AI</small></span></a>
-          <button ref={menuTrigger} type="button" className="wc-icon wc-menu" aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'} aria-expanded={menuOpen} aria-controls="woodcraft-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
-          <nav id="woodcraft-nav" aria-label="Navigasi WoodCraft" className={menuOpen ? 'wc-navigation is-open' : 'wc-navigation'} onKeyDown={(e) => { if (e.key === 'Escape') { setMenuOpen(false); menuTrigger.current?.focus(); } }}>
-            {['Home', 'Products', 'About', 'Gallery', 'Contact'].map((label) => <a key={label} href={`#${label.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{label}</a>)}
+    <div className="woodcraft" lang="en" ref={page} data-surface={surface}>
+      <a className="wc-skip" href="#woodcraft-main">Skip to content</a>
+      <header className={scrolled ? 'wc-header is-scrolled' : 'wc-header'}>
+        <div className="wc-header-bar">
+          <a href="#home" className="wc-brand"><img className="wc-brand-mark" src="/images/solvio-mark.svg" alt="" width="34" height="38" /><span>Solvio<small>Furniture &amp; care</small></span></a>
+          <button ref={menuTrigger} type="button" className="wc-icon wc-menu" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="woodcraft-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button>
+          <nav id="woodcraft-nav" aria-label="Solvio navigation" className={menuOpen ? 'wc-navigation is-open' : 'wc-navigation'} onKeyDown={(e) => { if (e.key === 'Escape') { setMenuOpen(false); menuTrigger.current?.focus(); } }}>
+            {navigation.map(([id, label]) => (
+              <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined} data-highlighted={highlightedSection === id ? '' : undefined} onClick={(event) => {
+                if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                selectSection(id);
+                if (menuOpen) menuTrigger.current?.focus({ preventScroll: true });
+                setMenuOpen(false);
+              }}>{label}</a>
+            ))}
           </nav>
           <div className="wc-header-tools">
-            <button className="wc-icon" aria-label="Cari koleksi" onClick={() => setPanel('search')}><Search aria-hidden="true" /></button>
-            <button className="wc-icon wc-cart" aria-label="Keranjang demo, 0 item" onClick={() => setPanel('cart')}><ShoppingBag aria-hidden="true" /><span>0</span></button>
+            <button className="wc-icon" aria-label="Search collections" onClick={() => setPanel('search')}><Search aria-hidden="true" /></button>
+            <button className="wc-icon wc-cart" aria-label="Cart, 0 items" onClick={() => setPanel('cart')}><ShoppingBag aria-hidden="true" /><span aria-hidden="true">0</span></button>
           </div>
-        </header>
-        <main id="woodcraft-main">
-          <div className="wc-hero-copy">
-            <h1>Natural<br />Wood Furniture</h1>
-            <p>Timeless design, natural materials, and craftsmanship that brings warmth to your home.</p>
-            <div className="wc-hero-actions"><a className="wc-button" href="#products">Shop Now <ArrowRight size={18} aria-hidden="true" /></a><a className="wc-button wc-outline" href="#gallery">Explore Collection</a></div>
+        </div>
+      </header>
+      <section className="wc-opening" id="home" aria-label="Solvio furniture">
+        <img className="wc-room" src="/images/woodcraft-room-photo-v2.png" width="1672" height="941" fetchPriority="high" alt="Walnut-paneled room with a linen armchair and a round wooden table in afternoon light." />
+        <div className="wc-hero-copy">
+          <h1>Wood furniture,<br /><em>piece by piece.</em></h1>
+          <p>Open shelving and low cabinets in modular layouts, with a parts list for each flat-pack system.</p>
+          <div className="wc-hero-actions">
+            <a className="wc-button" href="#products">Browse collections <ArrowRight size={18} aria-hidden="true" /></a>
+            <a className="wc-button wc-outline" href="#care">Find help with a part</a>
           </div>
-          <p className="wc-image-note">Concept showroom · AI-generated imagery</p>
-        </main>
+        </div>
       </section>
 
-      <aside className="wc-benefits" aria-label="Materi kampanye demo, belum merupakan kebijakan toko">
-        {[[Leaf, 'Sustainable Wood', 'Materials considered'], [Award, 'Premium Quality', 'Crafted with care'], [Truck, 'Free Shipping', 'Demo offer, terms unconfirmed'], [ShieldCheck, '2 Years Warranty', 'Demo policy, subject to confirmation']].map(([Icon, title, note]) => {
-          const BenefitIcon = Icon as typeof Leaf;
-          return <div key={String(title)}><BenefitIcon aria-hidden="true" /><p><strong>{String(title)}</strong><small>{String(note)}</small></p></div>;
-        })}
-      </aside>
+      <main id="woodcraft-main" tabIndex={-1}>
+        <aside className="wc-benefits" aria-label="Furniture and service features">
+          {features.map(({ Icon, label, detail }) => (
+            <div key={label}><Icon aria-hidden="true" /><p><strong>{label}</strong><small>{detail}</small></p></div>
+          ))}
+        </aside>
 
-      <div className="wc-content">
-        <section id="products" className="wc-section wc-collections" aria-labelledby="collections-title">
-          <div className="wc-section-heading"><div><p className="wc-kicker">Made to fit your life</p><h2 id="collections-title">A home, piece by piece.</h2></div><p>Flat-pack systems include clear assembly component mapping.</p></div>
-          <p className="wc-demo-note">Concept collection · visual configuration preview, not a live shop</p>
-          {appliedQuery && <div className="wc-results" role="status">{visibleCollections.length} koleksi untuk “{appliedQuery}” <button onClick={() => { setAppliedQuery(''); setQuery(''); }}>Hapus pencarian</button></div>}
-          <div className="wc-collection-grid" id="gallery">
-            {visibleCollections.map((item, i) => <article key={item.name} className="wc-product">
-              <div className={`wc-product-visual wc-${item.kind}`} role="img" aria-label={`Ilustrasi konsep ${item.name}`}><div className="wc-furniture"><i /><i /><i /><i /><i /><i /></div><span>WoodCraft / concept {i + 1}</span></div>
-              <p className="wc-product-meta">{item.modules}</p><h3>{item.name}</h3><p>{item.description}</p><a href="#care" className="wc-text-link">Configure Yours <ArrowRight size={16} aria-hidden="true" /></a>
-            </article>)}
+        <div className="wc-content">
+          <section id="products" className="wc-section wc-collections" aria-labelledby="collections-title">
+            <div className="wc-section-heading" data-reveal="">
+              <div><p className="wc-kicker">The Solvio collection</p><h2 id="collections-title">Storage by the room</h2></div>
+              <p>Open shelving for books and objects. Low cabinets for the living room. Drawers and wardrobes for the bedroom.</p>
+            </div>
+            {appliedQuery && (
+              <div className="wc-results">
+                <span role="status">{visibleCollections.length} {visibleCollections.length === 1 ? 'collection' : 'collections'} for “{appliedQuery}”</span>
+                <button onClick={() => { setAppliedQuery(''); setQuery(''); }}>Clear search</button>
+              </div>
+            )}
+            <div className="wc-collection-grid" id="gallery">
+              {visibleCollections.map((item, index) => (
+                <article key={item.name} className="wc-product" data-reveal={Math.min(index, 4)}>
+                  <div className="wc-product-frame">
+                    <img className="wc-product-visual" src={`/images/${item.image}`} alt={item.alt} width="960" height="720" loading="lazy" decoding="async" />
+                  </div>
+                  <p className="wc-product-meta">{item.modules}</p>
+                  <h3>{item.name}</h3>
+                  <p>{item.description}</p>
+                  <a href="#care" className="wc-text-link">Help with a part</a>
+                </article>
+              ))}
+            </div>
+            {visibleCollections.length === 0 && <p className="wc-empty">No matching collections. Try “living”, “shelving”, or “bedroom”.</p>}
+          </section>
+
+          <section className="wc-about wc-section" id="about" aria-labelledby="about-title">
+            <span className="wc-small-leaf"><Leaf aria-hidden="true" /></span>
+            <h2 id="about-title" data-reveal="">A parts list is<br /><em>a repair tool.</em></h2>
+            <div data-reveal="1">
+              <p>The support team can match a part on the assembly list to the item on your order before looking for a replacement.</p>
+              <a href="#how-it-works" className="wc-text-link">See how we handle a part report <ArrowRight size={16} aria-hidden="true" /></a>
+            </div>
+          </section>
+
+          <section id="care" className="wc-care wc-section" aria-labelledby="care-title">
+            <div className="wc-care-intro">
+              <p className="wc-kicker">Solvio Care Hub</p>
+              <h2 id="care-title" data-reveal="">One table leg short?</h2>
+              <div className="wc-kito"><KitoMascot size={215} variant="investigator" /></div>
+              <p>Start with the order and a photo of what came in the box. The example shows how KITO matches the part before checking stock or service options.</p>
+              <Link className="wc-button wc-dark-button" to={claimTo}>Report a part issue <ArrowRight size={18} aria-hidden="true" /></Link>
+              <small>The portal is for customer service staff and supervisors.</small>
+            </div>
+            <div className="wc-case-preview">
+              <div className="wc-preview-heading"><span>Example investigation workflow</span><h3>Case SV-2026</h3></div>
+              <ol>
+                {workflow.map(([title, copy], index) => (
+                  <li key={title} data-reveal={Math.min(index, 4)}>
+                    <span className="wc-step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <div><strong>{title}</strong><p>{copy}</p></div>
+                  </li>
+                ))}
+              </ol>
+              <Link className="wc-text-link" to="/cases">Open the team portal <ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>
+          </section>
+
+          <section id="how-it-works" className="wc-section wc-process" aria-labelledby="process-title">
+            <h2 id="process-title" data-reveal="">What happens to a part report</h2>
+            <ol>
+              {steps.map(([title, copy], index) => (
+                <li key={title} data-reveal={Math.min(index, 4)}><span className="wc-step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{copy}</p></li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="wc-section wc-trust" aria-labelledby="trust-title">
+            <div>
+              <p className="wc-kicker">Inside the team portal</p>
+              <h2 id="trust-title">What the team can trace</h2>
+              <p>The case links the order, the part number, and the supervisor’s decision.</p>
+            </div>
+            <dl className="wc-trust-list">
+              <div><dt>Bill of materials (BOM)</dt><dd>Links each component to its order item.</dd></div>
+              <div><dt>Supervisor review</dt><dd>Records who approved or declined a proposal.</dd></div>
+              <div><dt>Case history</dt><dd>Keeps evidence, decisions, and status changes together.</dd></div>
+            </dl>
+          </section>
+        </div>
+      </main>
+
+      <footer className="wc-footer" id="contact">
+        <div className="wc-footer-inner">
+          <div className="wc-footer-top">
+            <div className="wc-footer-brand">
+              <a href="#home" className="wc-brand"><img className="wc-brand-mark" src="/images/solvio-mark.svg" alt="" width="34" height="38" />Solvio</a>
+              <p>Modular wood furniture with support for missing or damaged parts.</p>
+            </div>
+            <nav aria-labelledby="footer-catalog">
+              <h2 className="wc-footer-label" id="footer-catalog">Catalog</h2>
+              <div className="wc-footer-catalog">
+                <a className="wc-footer-link" href="#products">Collections</a>
+                <a className="wc-footer-link" href="#gallery">Gallery</a>
+                <a className="wc-footer-link" href="#about">About Solvio</a>
+                <a className="wc-footer-link" href="#care">Care Hub</a>
+              </div>
+            </nav>
+            <section className="wc-footer-support" aria-labelledby="footer-support">
+              <h2 className="wc-footer-label" id="footer-support">Parts support</h2>
+              <Link className="wc-footer-link wc-footer-claim" to={claimTo}>Start a part report <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link className="wc-footer-link" to="/cases">Open the team portal</Link>
+            </section>
           </div>
-          {visibleCollections.length === 0 && <p className="wc-empty">Tidak ada koleksi yang sesuai. Coba “living”, “shelving”, atau “bedroom”.</p>}
-        </section>
+          <div className="wc-copyright">
+            <p>© 2026 Solvio</p>
+            <a className="wc-footer-link" href="#home">Back to top <ArrowUp size={15} aria-hidden="true" /></a>
+          </div>
+        </div>
+      </footer>
 
-        <section className="wc-about wc-section" id="about"><span className="wc-small-leaf"><Leaf aria-hidden="true" /></span><p>Good furniture belongs in your life.<br /><em>And so does good care.</em></p><div>Desain modular tidak berhenti saat dirakit. Setiap komponen punya tempat, setiap laporan punya tindak lanjut.<a href="#how-it-works" className="wc-text-link">Lihat alur purnajual</a></div></section>
-
-        <section id="care" className="wc-care wc-section" aria-labelledby="care-title">
-          <div className="wc-care-intro"><p className="wc-kicker">Solvio.AI Care Hub</p><h2 id="care-title">A missing piece?<br />Meet KITO.</h2><div className="wc-kito"><KitoMascot size={215} variant="investigator" /></div><h3>Meet KITO, Your Component Resolution Agent</h3><p>Komponen hilang atau rusak? Catat laporan agar tim dapat menelusuri pesanan dan menyiapkan solusi.</p><Link className="wc-button wc-dark-button" to={claimTo}>Report Missing / Damaged Component <ArrowRight size={18} aria-hidden="true" /></Link><small>Portal operasional untuk Customer Service dan Supervisor. Pelanggan dibantu oleh tim, bukan akun self-service.</small></div>
-          <div className="wc-case-preview"><div className="wc-preview-heading"><span>Illustrative workflow</span><strong>AI Investigating · Case SV-2026</strong></div><ol>
-            <li><span>01</span><div><strong>Identify the component</strong><p>BOM match: LEG-001 Kaki Meja</p></div></li>
-            <li><span>02</span><div><strong>Evaluate warranty</strong><p>Contoh keputusan Core: ELIGIBLE</p></div></li>
-            <li><span>03</span><div><strong>Find an alternative</strong><p>Stok gudang utama kosong. Cari alternatif WH-JKT-02 dalam run yang sama.</p></div></li>
-            <li><span>04</span><div><strong>Human review, then action</strong><p>Supervisor meninjau proposal. Setelah disetujui, Core membuat reservasi atau permintaan layanan.</p></div></li>
-          </ol><p className="wc-preview-note">Ilustrasi/demo, bukan proses live. Status kasus asli bersumber dari Core Backend melalui /api/v1/*. Integrasi eksekusi KITO live belum tersedia pada frontend ini.</p><Link className="wc-text-link" to="/cases">Buka portal tim <ArrowRight size={16} aria-hidden="true" /></Link></div>
-        </section>
-
-        <section id="how-it-works" className="wc-section wc-process" aria-labelledby="process-title"><p className="wc-kicker">From a report to a resolution</p><h2 id="process-title">Care, without the guesswork.</h2><ol>{steps.map(([title, copy], i) => <li key={title}><span>{String(i + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{copy}</p></li>)}</ol></section>
-
-        <section className="wc-section wc-trust" aria-labelledby="trust-title"><div><p className="wc-kicker">Measure what matters</p><h2 id="trust-title">Built on traceable parts.<br />Not empty promises.</h2><p>Metrik layanan dan cerita pelanggan akan ditampilkan setelah ada data terverifikasi. Tidak ada klaim tingkat kecocokan atau waktu penyelesaian pada demo ini.</p></div><div className="wc-trust-list"><p><strong>BOM component mapping</strong><span>Komponen ditelusuri ke item pesanan.</span></p><p><strong>Supervisor in the loop</strong><span>Proposal membutuhkan keputusan manusia.</span></p><p><strong>Recorded case history</strong><span>Riwayat membantu tim meninjau setiap langkah.</span></p></div></section>
-      </div>
-
-      <footer className="wc-footer" id="contact"><div className="wc-footer-top"><a href="#home" className="wc-brand"><Leaf aria-hidden="true" /><span>WoodCraft<small>Furniture, with a little more care.</small></span></a><div><p>Need a hand with a component?</p><Link to={claimTo}>After-Sales &amp; Warranty <ArrowRight size={16} aria-hidden="true" /></Link></div></div><nav aria-label="Tautan footer"><a href="#products">Shop</a><a href="#about">Company</a><a href="#care">After-Sales &amp; Warranty</a><Link to="/cases">Solvio.AI Care Portal</Link></nav><p className="wc-copyright">2026 WoodCraft Modular Furniture. Powered by Solvio.AI <span>Concept storefront · no online checkout</span></p></footer>
-
-      <dialog ref={dialog} className="wc-dialog" onClose={() => setPanel(null)}><div className="wc-dialog-header"><h2>{panel === 'search' ? 'Cari koleksi' : 'Keranjang demo'}</h2><button className="wc-icon" aria-label="Tutup dialog" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button></div>{panel === 'search' ? <form onSubmit={searchCollections}><label htmlFor="collection-query">Nama koleksi</label><input id="collection-query" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Living, shelving, bedroom" maxLength={100} /><button className="wc-button wc-dark-button" type="submit">Cari koleksi</button></form> : <><p>Keranjang kosong. Halaman ini adalah showcase konsep, belum mendukung checkout atau pembelian.</p><a className="wc-text-link" href="#products" onClick={() => dialog.current?.close()}>Lihat koleksi</a></>}</dialog>
+      <dialog ref={dialog} className="wc-dialog" aria-labelledby="woodcraft-dialog-title" onClose={() => setPanel(null)}>
+        <div className="wc-dialog-header">
+          <h2 id="woodcraft-dialog-title">{panel === 'search' ? 'Search collections' : 'Your cart'}</h2>
+          <button className="wc-icon" aria-label="Close dialog" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button>
+        </div>
+        {panel === 'search' ? (
+          <form onSubmit={searchCollections}>
+            <label htmlFor="collection-query">Collection name</label>
+            <input id="collection-query" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Living, shelving, bedroom" maxLength={100} />
+            <button className="wc-button wc-dark-button" type="submit">Search collections</button>
+          </form>
+        ) : (
+          <>
+            <p>Your cart is empty.</p>
+            <a className="wc-text-link" href="#products" onClick={() => dialog.current?.close()}>Browse collections <ArrowRight size={16} aria-hidden="true" /></a>
+          </>
+        )}
+      </dialog>
     </div>
   );
 }

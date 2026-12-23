@@ -2,7 +2,7 @@
 
 Workspace purnajual furnitur untuk Customer Service dan Supervisor.
 
-## WoodCraft landing
+## Solvio landing
 
 `/` is a public concept storefront. Hero uses a local AI-generated photorealistic showroom (`public/images/woodcraft-room-photo-v2.png`), not a photograph of actual inventory. Product-category drawings remain concept illustrations. Search filters the three concept collections. Cart is empty and explicitly has no checkout. Configure Yours opens the Care Hub explanation; it is not a product configurator. Care CTA uses `/login?next=/cases/new` without a session, or `/cases/new` with a session. Team portal uses `/cases`. Login accepts only workspace return paths, not arbitrary external URLs.
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-- Dev server hanya mendengarkan di `http://127.0.0.1:5174`. Untuk deploy, pakai hasil `npm run build`, bukan dev server.
+- Dev server hanya mendengarkan di `127.0.0.1`. Port defaultnya `5174`; jika sudah dipakai, Vite mencoba port berikutnya. Buka URL `Local` yang tampil di terminal. Untuk deploy, pakai hasil `npm run build`, bukan dev server.
 - **Data demo** memakai simulator lokal dengan akun yang tersedia di halaman login. Tidak perlu Core.
 - Gunakan hanya foto contoh di mode demo. Lampiran disimpan di tab/peramban dan bisa hilang ketika tab ditutup atau penyimpanan penuh. Validasi di frontend tidak menggantikan validasi upload di Core.
 - **Live API (Core)** memakai akun dari Core dan mendukung login, verifikasi sesi, antrean, pencarian/detail pesanan, pembuatan kasus, dan detail kasus baca-saja. Unggah bukti, eksekusi KITO, timeline live, dan keputusan Supervisor belum tersambung.

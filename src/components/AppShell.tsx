@@ -94,16 +94,16 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
               </span>
               <div className="leading-tight">
                 <span className="work-brand block text-xl">
-                  Solvio.AI
+                  Solvio
                 </span>
                 <span className="work-rail-note hidden text-[11px] font-medium lg:block">
-                  WoodCraft Care Portal
+                  Care Portal
                 </span>
               </div>
             </Link>
 
             <nav aria-label="Navigasi utama" className="hidden flex-col gap-1.5 lg:flex">
-              <Link to="/" className="work-landing-link mb-2">Kembali ke WoodCraft</Link>
+              <Link to="/" className="work-landing-link mb-2">Kembali ke Solvio</Link>
               <Link to="/cases" aria-current={queueCurrent} className={navLinkClass}>
                 <FolderKanban className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
                 Antrean kasus
@@ -321,7 +321,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
         {mobileMenuOpen && (
           <div className="work-disclosure border-t border-border bg-surface px-4 py-3 text-ink lg:hidden">
             <nav aria-label="Navigasi mobile" className="flex flex-col gap-2">
-              <Link to="/" onClick={() => setMobileMenuOpen(false)} className={navLinkClass}>Kembali ke WoodCraft</Link>
+              <Link to="/" onClick={() => setMobileMenuOpen(false)} className={navLinkClass}>Kembali ke Solvio</Link>
               <Link
                 to="/cases"
                 aria-current={queueCurrent}
