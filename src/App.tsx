@@ -12,7 +12,7 @@ import { getApiMode } from './api/client';
 function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { user, checkingSession } = useAuth();
-  if (checkingSession) return <main className="p-6" role="status">Memverifikasi sesi dengan Core…</main>;
+  if (checkingSession) return <main className="p-6" role="status">Verifying your Core session…</main>;
   if (!user) {
     return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
   }

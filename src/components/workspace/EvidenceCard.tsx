@@ -58,7 +58,7 @@ function PrivateEvidenceThumbnail({
   if (loadFailed) {
     return (
       <div className="flex h-44 w-full shrink-0 items-center justify-center rounded-xl border border-red-300 bg-red-50 text-[11px] text-red-800">
-        Foto tidak tersedia
+        Photo unavailable
       </div>
     );
   }
@@ -67,7 +67,7 @@ function PrivateEvidenceThumbnail({
     return (
       <div
         className="flex h-44 w-full shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-[11px] text-ink-muted"
-        aria-label="Memuat pratinjau evidence"
+        aria-label="Loading evidence preview"
       >
         Memuat...
       </div>
@@ -79,13 +79,13 @@ function PrivateEvidenceThumbnail({
       type="button"
       onClick={(event) => onOpenPreview(item, objectUrl, event.currentTarget)}
       aria-haspopup="dialog"
-      aria-label={`Perbesar pratinjau ${item.fileName}`}
+      aria-label={`Enlarge preview of ${item.fileName}`}
       className="group relative h-44 w-full shrink-0 overflow-hidden rounded-xl border border-border-strong bg-surface shadow-inner"
     >
       <img
         src={objectUrl}
         onError={() => setLoadFailed(true)}
-        alt={`Bukti ${item.evidenceType}: ${item.fileName}`}
+        alt={`Evidence ${item.evidenceType}: ${item.fileName}`}
         width={96}
         height={72}
         className="h-full w-full object-cover"
@@ -151,7 +151,7 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
       setUploadError(
         new SolvioApiError(415, {
           code: 'UNSUPPORTED_MEDIA',
-          message: `Format "${file.type || 'unknown'}" tidak didukung. Gunakan JPEG, PNG, atau WebP.`,
+          message: `Unsupported format: "${file.type || 'unknown'}". Use JPEG, PNG, or WebP.`,
         })
       );
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -162,7 +162,7 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
       setUploadError(
         new SolvioApiError(413, {
           code: 'UPLOAD_TOO_LARGE',
-          message: `Ukuran file ${formatBytes(file.size)} melebihi batas maksimal 10 MB.`,
+          message: `This file is ${formatBytes(file.size)}, above the 10 MB limit.`,
         })
       );
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -207,10 +207,10 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
     >
       <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
         <h2 ref={evidenceHeadingRef} id="heading-evidence" tabIndex={-1} className="text-sm font-bold text-ink">
-          Bukti dan lampiran privat
+          Private evidence and attachments
         </h2>
         <span className="text-xs font-semibold tabular-nums text-ink-muted">
-          {caseDetail.evidences.length} berkas
+          {caseDetail.evidences.length} {caseDetail.evidences.length === 1 ? 'file' : 'files'}
         </span>
       </div>
 
@@ -220,14 +220,14 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
           className="mt-3.5 rounded border border-orange-300 bg-orange-50 p-3.5 text-xs text-orange-950"
         >
           <div className="flex flex-wrap items-center gap-2 font-bold text-orange-900">
-            <span>KITO Membutuhkan Bukti Tambahan</span>
+            <span>KITO needs more evidence</span>
             {caseDetail.requestedEvidenceType && (
               <EvidenceTypeTag evidenceType={caseDetail.requestedEvidenceType} />
             )}
           </div>
           <p className="mt-1 leading-relaxed">
             {caseDetail.evidenceRequestNote ||
-              'Unggah bukti yang diminta di bawah ini agar status case kembali OPEN dan dapat dijalankan investigasi baru.'}
+              'Upload the requested evidence to return this case to OPEN and start a new investigation.'}
           </p>
         </div>
       )}
@@ -242,7 +242,7 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
       <div className="mt-3.5 space-y-2.5">
         {caseDetail.evidences.length === 0 ? (
           <p className="rounded border border-dashed border-border bg-surface-muted px-3.5 py-4 text-xs text-ink-muted">
-            Belum ada berkas evidence diunggah untuk case ini.
+            No evidence has been uploaded for this case.
           </p>
         ) : (
           caseDetail.evidences.map((ev) => (
@@ -282,14 +282,14 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
           onSubmit={handleUpload}
           className="mt-4 space-y-3 border-t border-border pt-4"
         >
-          <h3 className="text-sm font-bold text-ink">Tambahkan bukti</h3>
+          <h3 className="text-sm font-bold text-ink">Add evidence</h3>
           <div className="grid grid-cols-1 gap-3">
             <div>
               <label
                 htmlFor="evidence-type-select"
                 className="block text-xs font-semibold text-ink-muted"
               >
-                Jenis Bukti (Wajib) <span className="text-red-700">*</span>
+                Evidence type (required) <span className="text-red-700">*</span>
               </label>
               <select
                 id="evidence-type-select"
@@ -311,7 +311,7 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
                 htmlFor="evidence-file-input"
                 className="block text-xs font-semibold text-ink-muted"
               >
-                Berkas Gambar (JPEG/PNG/WebP, maks 10 MB)
+                Image file (JPEG, PNG, or WebP; max 10 MB)
               </label>
               <input
                 ref={fileInputRef}
@@ -330,7 +330,7 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
               htmlFor="evidence-note-input"
               className="block text-xs font-semibold text-ink-muted"
             >
-              Catatan Lampiran (Opsional)
+              Attachment note (optional)
             </label>
             <input
               id="evidence-note-input"
@@ -338,7 +338,7 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
               maxLength={240}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Contoh: Foto bagian engsel yang retak tampak dekat"
+              placeholder="Example: Close-up of the cracked hinge"
               className="mt-1 block w-full min-h-[44px] rounded border border-border-strong bg-surface px-3 py-2 text-xs text-ink"
             />
           </div>
@@ -349,14 +349,14 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
             className="work-primary text-xs disabled:opacity-50"
           >
             <Upload className="h-4 w-4" aria-hidden="true" />
-            <span>{uploading ? 'Mengunggah…' : 'Unggah bukti'}</span>
+            <span>{uploading ? 'Uploading…' : 'Upload evidence'}</span>
           </button>
         </form>
       )}
 
       <dialog
         ref={previewDialogRef}
-        aria-label={lightbox ? `Pratinjau ${lightbox.item.fileName}` : 'Pratinjau bukti'}
+        aria-label={lightbox ? `Preview of ${lightbox.item.fileName}` : 'Evidence preview'}
         onClose={handlePreviewClosed}
         onClick={(event) => {
           const dialog = event.currentTarget;
@@ -382,7 +382,7 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
                 onKeyDown={(event) => {
                   if (event.key === 'Tab') event.preventDefault();
                 }}
-                aria-label="Tutup pratinjau"
+                aria-label="Close preview"
                 className="inline-flex size-11 shrink-0 items-center justify-center rounded border border-border hover:bg-surface-muted"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -391,7 +391,7 @@ export function EvidenceCard({ caseDetail, onEvidenceUploaded }: EvidenceCardPro
             <div className="grid place-items-center bg-canvas p-4">
               <img
                 src={lightbox.url}
-                alt={`Bukti ${lightbox.item.fileName}`}
+                alt={`Evidence ${lightbox.item.fileName}`}
                 width={840}
                 height={520}
                 className="max-h-[68dvh] w-full object-contain"

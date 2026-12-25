@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import Lenis from 'lenis';
-import { ArrowRight, ArrowUp, Award, Leaf, Menu, Search, ShieldCheck, ShoppingBag, Truck, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, Award, Leaf, Search, ShieldCheck, ShoppingBag, Truck, X } from 'lucide-react';
 import { KitoMascot } from '../components/KitoMascot';
 import { useAuth } from '../context/AuthContext';
 import { useLandingScroll } from '../hooks/useLandingScroll';
@@ -71,6 +71,7 @@ export function LandingPage() {
   const page = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
+  const mobileNav = useRef<HTMLElement>(null);
   const visibleCollections = collections.filter((item) => item.name.toLowerCase().includes(appliedQuery.toLowerCase()));
   const { scrolled, activeSection, highlightedSection, selectSection, surface } = useLandingScroll(page);
   useReveal(page, appliedQuery);
@@ -95,6 +96,37 @@ export function LandingPage() {
     if (panel && !dialog.current?.open) dialog.current?.showModal();
   }, [panel]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const desktop = window.matchMedia('(min-width: 761px)');
+
+    function dismissOutside(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Node) || mobileNav.current?.contains(target) || menuTrigger.current?.contains(target)) return;
+      setMenuOpen(false);
+    }
+
+    function dismissWithEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      menuTrigger.current?.focus({ preventScroll: true });
+      setMenuOpen(false);
+    }
+
+    function resetAtDesktop() {
+      if (desktop.matches) setMenuOpen(false);
+    }
+
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('keydown', dismissWithEscape);
+    desktop.addEventListener('change', resetAtDesktop);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('keydown', dismissWithEscape);
+      desktop.removeEventListener('change', resetAtDesktop);
+    };
+  }, [menuOpen]);
+
   function searchCollections(event: FormEvent) {
     event.preventDefault();
     setAppliedQuery(query.trim());
@@ -102,26 +134,35 @@ export function LandingPage() {
     document.getElementById('products')?.scrollIntoView();
   }
 
+  const sectionLinks = navigation.map(([id, label]) => (
+    <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined} data-highlighted={highlightedSection === id ? '' : undefined} onClick={(event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      selectSection(id);
+      if (menuOpen) menuTrigger.current?.focus({ preventScroll: true });
+      setMenuOpen(false);
+    }}>{label}</a>
+  ));
+
   return (
     <div className="woodcraft" lang="en" ref={page} data-surface={surface}>
       <a className="wc-skip" href="#woodcraft-main">Skip to content</a>
       <header className={scrolled ? 'wc-header is-scrolled' : 'wc-header'}>
         <div className="wc-header-bar">
           <a href="#home" className="wc-brand"><img className="wc-brand-mark" src="/images/solvio-mark.svg" alt="" width="34" height="38" /><span>Solvio<small>Furniture &amp; care</small></span></a>
-          <button ref={menuTrigger} type="button" className="wc-icon wc-menu" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="woodcraft-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button>
-          <nav id="woodcraft-nav" aria-label="Solvio navigation" className={menuOpen ? 'wc-navigation is-open' : 'wc-navigation'} onKeyDown={(e) => { if (e.key === 'Escape') { setMenuOpen(false); menuTrigger.current?.focus(); } }}>
-            {navigation.map(([id, label]) => (
-              <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined} data-highlighted={highlightedSection === id ? '' : undefined} onClick={(event) => {
-                if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-                selectSection(id);
-                if (menuOpen) menuTrigger.current?.focus({ preventScroll: true });
-                setMenuOpen(false);
-              }}>{label}</a>
-            ))}
+          <button ref={menuTrigger} type="button" className="wc-icon wc-menu" aria-expanded={menuOpen} aria-controls="woodcraft-mobile-nav" onClick={() => setMenuOpen((open) => !open)}>
+            <span className="wc-menu-glyph" aria-hidden="true" />
+            <span>Menu</span>
+          </button>
+          <nav aria-label="Solvio navigation" className="wc-navigation wc-desktop-nav">{sectionLinks}</nav>
+          <nav ref={mobileNav} id="woodcraft-mobile-nav" aria-label="Solvio navigation" className={`wc-navigation wc-mobile-nav${menuOpen ? ' is-open' : ''}`} inert={!menuOpen} data-lenis-prevent>
+            {sectionLinks}
+            <div className="wc-mobile-account">
+              <Link to={user ? '/cases' : '/login'} className="wc-mobile-account-link" onClick={() => setMenuOpen(false)}>{user ? 'Open workspace' : 'Log in'}</Link>
+            </div>
           </nav>
           <div className="wc-header-tools">
-            <button className="wc-icon" aria-label="Search collections" onClick={() => setPanel('search')}><Search aria-hidden="true" /></button>
-            <button className="wc-icon wc-cart" aria-label="Cart, 0 items" onClick={() => setPanel('cart')}><ShoppingBag aria-hidden="true" /><span aria-hidden="true">0</span></button>
+            <button className="wc-icon" aria-label="Search collections" onClick={() => { setMenuOpen(false); setPanel('search'); }}><Search aria-hidden="true" /></button>
+            <button className="wc-icon wc-cart" aria-label="Cart, 0 items" onClick={() => { setMenuOpen(false); setPanel('cart'); }}><ShoppingBag aria-hidden="true" /><span aria-hidden="true">0</span></button>
           </div>
         </div>
       </header>

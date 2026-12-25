@@ -48,10 +48,10 @@ export function ActionFulfilmentCard({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div>
           <h2 id="heading-action-fulfilment" className="text-sm font-bold text-ink">
-            Pelaksanaan resolusi
+            Resolution fulfilment
           </h2>
           <div className="mt-0.5 text-xs tabular-nums text-ink-muted">
-            Action ID: {action.id} • Dibuat {formatDateTime(action.createdAt)}
+            Action ID: {action.id} • Created {formatDateTime(action.createdAt)}
           </div>
         </div>
         <ActionStatusBadge status={action.status} />
@@ -67,31 +67,31 @@ export function ActionFulfilmentCard({
         <div className="mt-3.5 rounded-xl border border-border border-l-4 border-l-wood-oak bg-surface p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-ink">
-              Pengiriman komponen: <span>{action.replacementRequest.referenceCode}</span>
+              Parts shipment: <span>{action.replacementRequest.referenceCode}</span>
             </span>
             <ActionStatusBadge status={action.replacementRequest.status} />
           </div>
           <dl className="mt-2.5 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
             <div>
-              <dt className="text-ink-muted">Komponen</dt>
+              <dt className="text-ink-muted">Part</dt>
               <dd className="font-semibold text-ink">
                 {action.replacementRequest.componentName} ({action.replacementRequest.componentCode})
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Kuantitas &amp; Gudang</dt>
+              <dt className="text-ink-muted">Quantity &amp; warehouse</dt>
               <dd className="font-semibold tabular-nums text-ink">
                 {action.replacementRequest.quantity} unit • {action.replacementRequest.warehouseName}
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Waktu Permintaan</dt>
+              <dt className="text-ink-muted">Requested at</dt>
               <dd className="tabular-nums text-ink">
                 {formatDateTime(action.replacementRequest.requestedAt)}
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Waktu Diterima (Delivered)</dt>
+              <dt className="text-ink-muted">Delivered at</dt>
               <dd className="tabular-nums text-ink">
                 {formatDateTime(action.replacementRequest.deliveredAt)}
               </dd>
@@ -104,31 +104,31 @@ export function ActionFulfilmentCard({
         <div className="mt-3.5 border-l-2 border-border-strong bg-surface p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-ink">
-              Jadwal teknisi: <span>{action.serviceBooking.bookingReference}</span>
+              Technician booking: <span>{action.serviceBooking.bookingReference}</span>
             </span>
             <ActionStatusBadge status={action.serviceBooking.status} />
           </div>
           <dl className="mt-2.5 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
             <div>
-              <dt className="text-ink-muted">Teknisi</dt>
+              <dt className="text-ink-muted">Technician</dt>
               <dd className="font-semibold text-ink">
                 {action.serviceBooking.technicianName}
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Area Layanan</dt>
+              <dt className="text-ink-muted">Service area</dt>
               <dd className="font-semibold tabular-nums text-ink">
                 {action.serviceBooking.serviceArea}
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Jadwal Kunjungan</dt>
+              <dt className="text-ink-muted">Scheduled visit</dt>
               <dd className="font-semibold tabular-nums text-ink">
                 {action.serviceBooking.scheduledDate} ({action.serviceBooking.timeWindow})
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Waktu Selesai</dt>
+              <dt className="text-ink-muted">Completed at</dt>
               <dd className="tabular-nums text-ink">
                 {formatDateTime(action.serviceBooking.completedAt)}
               </dd>
@@ -142,7 +142,7 @@ export function ActionFulfilmentCard({
           {isSupervisor ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-ink-muted">
-                Konfirmasi secara manual setelah barang terkirim (DELIVERED) atau kunjungan teknisi selesai (COMPLETED).
+                Confirm manually after the shipment is delivered or the technician visit is complete.
               </p>
               <button
                 type="button"
@@ -151,12 +151,12 @@ export function ActionFulfilmentCard({
                 className="work-primary text-sm disabled:opacity-55"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                <span>{submitting ? 'Menyimpan…' : 'Tandai selesai'}</span>
+                <span>{submitting ? 'Saving…' : 'Mark complete'}</span>
               </button>
             </div>
           ) : (
             <p className="text-xs text-ink-muted">
-              Tindakan sedang berlangsung. Supervisor yang dapat menandainya selesai.
+              This action is in progress. A supervisor can mark it complete.
             </p>
           )}
         </div>

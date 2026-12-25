@@ -5,7 +5,6 @@ import { getApiMode, setApiMode, type ApiMode } from '../api/client';
 import { mockEngine, type MockSimulationFlags } from '../api/mockEngine';
 import { useAuth } from '../context/AuthContext';
 import type { ApiErrorCode } from '../types/domain';
-import { KitoMascot } from './KitoMascot';
 
 interface AppShellProps {
   children: ReactNode;
@@ -49,7 +48,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
   const handleToggleApiMode = (mode: ApiMode) => {
     if (mode === apiMode) return;
     setApiMode(mode);
-    logout('Mode data berubah. Masuk lagi untuk melanjutkan.');
+    logout('The data source changed. Sign in again to continue.');
     navigate('/login', { replace: true });
   };
 
@@ -80,7 +79,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
   return (
     <div className="work-shell bg-canvas text-ink">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-50 focus:bg-surface focus:p-3">
-        Langsung ke konten
+        Skip to content
       </a>
       <header className="work-rail sticky top-0 z-30 self-start">
         <div className="flex min-h-16 items-center justify-between gap-3 px-4 lg:h-full lg:flex-col lg:items-stretch lg:px-3.5 lg:pt-7 lg:pb-5">
@@ -89,9 +88,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
               to="/cases"
               className="work-rail-action work-control flex min-h-[44px] items-center gap-2.5 rounded-sm py-1 pr-2 lg:px-2"
             >
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#c49a5c]/60 bg-[#fff3dc]/10 shadow-inner">
-                <KitoMascot size={30} variant="badge" />
-              </span>
+              <img src="/images/solvio-mark.svg" alt="" width="28" height="36" className="h-9 w-7 shrink-0 object-contain drop-shadow-[0_0_1px_#e8c38caa]" />
               <div className="leading-tight">
                 <span className="work-brand block text-xl">
                   Solvio
@@ -102,15 +99,15 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
               </div>
             </Link>
 
-            <nav aria-label="Navigasi utama" className="hidden flex-col gap-1.5 lg:flex">
-              <Link to="/" className="work-landing-link mb-2">Kembali ke Solvio</Link>
+            <nav aria-label="Main navigation" className="hidden flex-col gap-1.5 lg:flex">
+              <Link to="/" className="work-landing-link mb-2">Back to Solvio</Link>
               <Link to="/cases" aria-current={queueCurrent} className={navLinkClass}>
                 <FolderKanban className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
-                Antrean kasus
+                Case queue
               </Link>
               <NavLink to="/cases/new" className={navLinkClass}>
                 <PlusCircle className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
-                Buat kasus
+                New case
               </NavLink>
             </nav>
           </div>
@@ -120,7 +117,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
               <button
                 ref={simTriggerRef}
                 type="button"
-                aria-label={apiMode === 'mock' ? 'Pengaturan data demo' : 'Pengaturan Live API'}
+                aria-label={apiMode === 'mock' ? 'Demo settings' : 'Live API settings'}
                 aria-expanded={simPanelOpen}
                 onClick={() => {
                   setMobileMenuOpen(false);
@@ -130,19 +127,19 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
               >
                 <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 <span className="hidden sm:inline">
-                  {apiMode === 'mock' ? 'Data demo' : 'Live API'}
+                  {apiMode === 'mock' ? 'Demo data' : 'Live API'}
                 </span>
               </button>
 
               {simPanelOpen && (
                 <div
                   role="region"
-                  aria-label="Pengaturan API dan Simulasi MVP"
+                  aria-label="API and simulation settings"
                   className="work-disclosure fixed inset-x-4 top-18 z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-md border border-border-strong bg-surface p-4 text-ink shadow-lg sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-80 lg:top-auto lg:right-auto lg:bottom-0 lg:left-full lg:ml-3"
                 >
                   <div className="flex items-center justify-between border-b border-border pb-2.5">
                     <h2 className="text-sm font-bold text-ink">
-                      API dan simulasi
+                      API and simulation
                     </h2>
                     <button
                       type="button"
@@ -150,7 +147,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                         setSimPanelOpen(false);
                         simTriggerRef.current?.focus();
                       }}
-                      aria-label="Tutup panel simulasi"
+                      aria-label="Close simulation settings"
                       className="work-touch inline-flex h-8 w-8 items-center justify-center rounded text-ink-muted hover:bg-surface-muted"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
@@ -160,7 +157,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                   <div className="mt-3 space-y-3 text-xs">
                     <div>
                       <span className="block font-semibold text-ink mb-1.5">
-                        Sumber koneksi
+                        Data source
                       </span>
                       <div className="grid grid-cols-2 gap-1.5">
                         <button
@@ -172,7 +169,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                               : 'border-border bg-surface-muted text-ink'
                           }`}
                         >
-                          Demo lokal
+                          Local demo
                         </button>
                         <button
                           type="button"
@@ -202,10 +199,10 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                             />
                             <span>
                               <strong className="block text-ink">
-                                Simulasi 409 PROPOSAL_STALE
+                                Simulate 409 PROPOSAL_STALE
                               </strong>
                               <span className="text-ink-muted">
-                                Approve berikutnya mengembalikan 409 dan case kembali OPEN.
+                                The next approval returns 409 and reopens the case.
                               </span>
                             </span>
                           </label>
@@ -216,7 +213,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                             htmlFor="sim-outcome-select"
                             className="block font-semibold text-ink mb-1"
                           >
-                            Hasil Investigasi KITO Berikutnya
+                            Next KITO investigation result
                           </label>
                           <select
                             id="sim-outcome-select"
@@ -228,9 +225,9 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                             }
                             className="w-full min-h-[36px] rounded border border-border-strong bg-surface px-2 py-1 text-xs text-ink"
                           >
-                            <option value="AUTO">Otomatis sesuai BOM, bukti &amp; stok</option>
-                            <option value="EVIDENCE_REQUEST">Paksa NEEDS_INPUT (Minta Evidence)</option>
-                            <option value="MANUAL_REVIEW">Paksa NEEDS_MANUAL_REVIEW</option>
+                            <option value="AUTO">Automatic: use BOM, evidence, and stock</option>
+                            <option value="EVIDENCE_REQUEST">Force NEEDS_INPUT (request evidence)</option>
+                            <option value="MANUAL_REVIEW">Force NEEDS_MANUAL_REVIEW</option>
                           </select>
                         </div>
 
@@ -239,7 +236,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                             htmlFor="sim-error-select"
                             className="block font-semibold text-ink mb-1"
                           >
-                            Simulasi Error Run Berikutnya
+                            Simulate next run error
                           </label>
                           <select
                             id="sim-error-select"
@@ -251,7 +248,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                             }
                             className="w-full min-h-[36px] rounded border border-border-strong bg-surface px-2 py-1 text-xs text-ink"
                           >
-                            <option value="">Normal (Tanpa error simulasi)</option>
+                            <option value="">Normal (no simulated error)</option>
                             <option value="RATE_LIMITED">429 RATE_LIMITED</option>
                             <option value="AGENT_DISPATCH_FAILED">502 AGENT_DISPATCH_FAILED</option>
                           </select>
@@ -264,7 +261,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                             className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded border border-border-strong bg-surface-muted px-3 py-1.5 font-semibold text-ink hover:bg-surface-muted"
                           >
                             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                            Kembalikan data demo
+                            Reset demo data
                           </button>
                         </div>
                       </>
@@ -288,11 +285,11 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  aria-label="Keluar dari akun"
+                  aria-label="Sign out of your account"
                   className="work-rail-action inline-flex min-h-[44px] items-center gap-2 rounded-sm px-2 text-xs font-semibold"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Keluar</span>
+                  <span>Sign out</span>
                 </button>
               </div>
             )}
@@ -301,7 +298,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
               ref={mobileTriggerRef}
               type="button"
               aria-expanded={mobileMenuOpen}
-              aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 onClick={() => {
                   setSimPanelOpen(false);
                   setMobileMenuOpen((prev) => !prev);
@@ -320,22 +317,22 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
 
         {mobileMenuOpen && (
           <div className="work-disclosure border-t border-border bg-surface px-4 py-3 text-ink lg:hidden">
-            <nav aria-label="Navigasi mobile" className="flex flex-col gap-2">
-              <Link to="/" onClick={() => setMobileMenuOpen(false)} className={navLinkClass}>Kembali ke Solvio</Link>
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
+              <Link to="/" onClick={() => setMobileMenuOpen(false)} className={navLinkClass}>Back to Solvio</Link>
               <Link
                 to="/cases"
                 aria-current={queueCurrent}
                 onClick={() => setMobileMenuOpen(false)}
                 className={navLinkClass}
               >
-                Antrean
+                Case queue
               </Link>
               <NavLink
                 to="/cases/new"
                 onClick={() => setMobileMenuOpen(false)}
                 className={navLinkClass}
               >
-                Buat kasus
+                New case
               </NavLink>
               {user && (
                 <div className="mt-1 flex items-center justify-between border-t border-border pt-3">
@@ -351,7 +348,7 @@ export function AppShell({ children, onDataReset }: AppShellProps) {
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded border border-border-strong px-3 text-xs font-semibold text-ink"
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
-                    Keluar
+                    Sign out
                   </button>
                 </div>
               )}

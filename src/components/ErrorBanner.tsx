@@ -48,7 +48,7 @@ export function ErrorBanner({ error, onRetryOrRefresh, onDismiss }: ErrorBannerP
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Tutup pesan error"
+            aria-label="Dismiss error"
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-red-800 hover:bg-red-100"
           >
             <X className="h-4 w-4" aria-hidden="true" />

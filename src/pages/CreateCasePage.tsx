@@ -117,13 +117,13 @@ export function CreateCasePage() {
               className="work-touch inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Kembali ke antrean
+              Back to case queue
             </Link>
             <h1 className="work-title mt-2">
-              Buat kasus
+              New case
             </h1>
             <p className="mt-2 text-sm text-ink-muted">
-              Pilih pesanan pelanggan, lalu catat komponen yang hilang atau rusak.
+              Choose a customer order and report a missing or damaged part.
             </p>
           </div>
         </header>
@@ -134,7 +134,7 @@ export function CreateCasePage() {
           {/* Column 1: Order Search & BOM Detail */}
           <section className="min-w-0 space-y-4 xl:col-span-7">
             <div className="work-intake-panel rounded-sm">
-              <h2 className="flex items-center gap-2 font-bold"><span className="work-index" aria-hidden="true">01</span>Pilih pesanan</h2>
+              <h2 className="flex items-center gap-2 font-bold"><span className="work-index" aria-hidden="true">01</span>Choose an order</h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -143,7 +143,7 @@ export function CreateCasePage() {
                 className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1"
               >
                 <label htmlFor="order-search-input" className="col-span-full text-xs font-semibold text-ink-muted">
-                  Nomor pesanan, perusahaan, atau produk
+                  Order number, company, or product
                 </label>
                 <input
                   id="order-search-input"
@@ -152,7 +152,7 @@ export function CreateCasePage() {
                   required={isLive}
                   value={orderQuery}
                   onChange={(e) => setOrderQuery(e.target.value)}
-                  placeholder="Cari ORD-2026, nama perusahaan, atau produk..."
+                  placeholder="Search by order number, company, or product…"
                   className="block w-full min-h-[44px] rounded border border-border-strong bg-surface px-3 py-2 text-sm text-ink"
                 />
                 <button
@@ -160,20 +160,20 @@ export function CreateCasePage() {
                   className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded border border-border-strong bg-surface-muted px-4 text-sm font-semibold text-ink hover:bg-surface-muted"
                 >
                   <Search className="h-4 w-4" aria-hidden="true" />
-                  Cari
+                                    Search
                 </button>
               </form>
 
               <div className="mt-3 divide-y divide-border rounded border border-border">
                 {searchingOrders ? (
                   <div className="p-4 text-xs text-ink-muted" role="status">
-                    Mencari data order...
+                    Searching orders…
                   </div>
                 ) : orders.length === 0 ? (
                   <div className="p-4 text-xs text-ink-muted">
                     {isLive && !submittedOrderQuery
-                      ? 'Masukkan nomor pesanan atau nama pelanggan untuk mencari di Core.'
-                      : 'Tidak ada pesanan ditemukan untuk kata kunci tersebut.'}
+                      ? 'Enter an order number or customer name to search Core.'
+                      : 'No orders match your search.'}
                   </div>
                 ) : (
                   orders.map((ord) => {
@@ -217,35 +217,35 @@ export function CreateCasePage() {
             {/* Selected Order BOM Detail */}
             <div className="work-intake-panel rounded-sm">
               <h2 className="text-sm font-bold text-ink">
-                Detail Order &amp; Daftar Komponen BOM Valid
+                Order details &amp; compatible parts
               </h2>
               {loadingOrderDetail ? (
                 <p className="mt-3 text-xs text-ink-muted" role="status">
-                  Memuat detail order dan struktur BOM...
+                  Loading order details and bill of materials…
                 </p>
               ) : !selectedOrder ? (
                 <p className="mt-2 text-xs text-ink-muted">
-                  Pilih salah satu order di atas untuk menampilkan item produk dan daftar komponen BOM.
+                  Select an order above to view its items and parts.
                 </p>
               ) : (
                 <div className="mt-3 space-y-4">
                   <dl className="grid grid-cols-1 gap-2 rounded border border-border bg-surface-muted p-3 text-xs sm:grid-cols-2">
                     <div>
-                      <dt className="text-ink-muted">Pelanggan B2B</dt>
+                      <dt className="text-ink-muted">Business customer</dt>
                       <dd className="font-semibold text-ink">
                         {selectedOrder.customerCompany}
                         {selectedOrder.contactName && ` (${selectedOrder.contactName})`}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-ink-muted">Area Layanan</dt>
+                      <dt className="text-ink-muted">Service area</dt>
                       <dd className="font-semibold tabular-nums text-ink">
                         {selectedOrder.serviceArea}
                       </dd>
                     </div>
                     <div className="sm:col-span-2">
-                      <dt className="text-ink-muted">Alamat Pengiriman</dt>
-                      <dd className="text-ink">{selectedOrder.shippingAddress ?? 'Tidak tersedia dari Core'}</dd>
+                      <dt className="text-ink-muted">Shipping address</dt>
+                      <dd className="text-ink">{selectedOrder.shippingAddress ?? 'Not provided by Core'}</dd>
                     </div>
                   </dl>
 
@@ -254,24 +254,24 @@ export function CreateCasePage() {
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted px-3 py-2">
                         <div>
                           <span className="text-xs font-bold text-ink">
-                            {item.productName ?? 'Nama produk tidak tersedia'}
+                            {item.productName ?? 'Product name unavailable'}
                           </span>
                           <span className="ml-2 text-xs tabular-nums text-ink-muted">
                             {item.sku}
                           </span>
                         </div>
                         <span className="text-xs font-semibold tabular-nums text-ink">
-                          Qty Order: {item.quantityOrdered}
+                          Quantity ordered: {item.quantityOrdered}
                         </span>
                       </div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                           <thead>
                             <tr className="border-b border-border text-ink-muted">
-                              <th className="px-3 py-2 font-semibold">Kode BOM</th>
-                              <th className="px-3 py-2 font-semibold">Nama Komponen</th>
-                              <th className="px-3 py-2 font-semibold">Jalur Resolusi</th>
-                              <th className="px-3 py-2 font-semibold text-right">Stok</th>
+                              <th className="px-3 py-2 font-semibold">BOM code</th>
+                              <th className="px-3 py-2 font-semibold">Part name</th>
+                              <th className="px-3 py-2 font-semibold">Resolution path</th>
+                              <th className="px-3 py-2 font-semibold text-right">Stock</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border">
@@ -285,7 +285,7 @@ export function CreateCasePage() {
                                   {bom.replaceability}
                                 </td>
                                 <td className="px-3 py-2 text-right font-semibold tabular-nums text-ink">
-                                  {bom.warehouseStockTotal ?? 'Tidak tersedia'}
+                                  {bom.warehouseStockTotal ?? 'Unavailable'}
                                 </td>
                               </tr>
                             ))}
@@ -301,12 +301,12 @@ export function CreateCasePage() {
 
           {/* Column 2: Case Form */}
           <section className="work-intake-panel min-w-0 rounded-sm xl:col-span-5">
-            <h2 className="flex items-center gap-2 font-bold"><span className="work-index" aria-hidden="true">02</span>Catat keluhan</h2>
+            <h2 className="flex items-center gap-2 font-bold"><span className="work-index" aria-hidden="true">02</span>Report the issue</h2>
             {loadingOrderDetail ? (
-              <p className="mt-2 text-xs text-ink-muted" role="status">Menunggu detail pesanan yang dipilih.</p>
+              <p className="mt-2 text-xs text-ink-muted" role="status">Loading the selected order…</p>
             ) : !selectedOrder ? (
               <p className="mt-2 text-xs text-ink-muted">
-                Formulir akan aktif setelah Anda memilih order di panel sebelah kiri.
+                Select an order to enable this form.
               </p>
             ) : (
               <form onSubmit={handleSubmit} className="mt-4 space-y-4">
@@ -315,7 +315,7 @@ export function CreateCasePage() {
                     htmlFor="case-order-item"
                     className="block text-xs font-semibold text-ink"
                   >
-                    Item Produk pada Order <span className="text-red-700">*</span>
+                    Order item <span className="text-red-700">*</span>
                   </label>
                   <select
                     id="case-order-item"
@@ -339,7 +339,7 @@ export function CreateCasePage() {
                     htmlFor="case-type"
                     className="block text-xs font-semibold text-ink"
                   >
-                    Tipe Keluhan (caseType) <span className="text-red-700">*</span>
+                    Issue type <span className="text-red-700">*</span>
                   </label>
                   <select
                     id="case-type"
@@ -347,8 +347,8 @@ export function CreateCasePage() {
                     onChange={(e) => setCaseType(e.target.value as CaseType)}
                     className="mt-1 block w-full min-h-[44px] rounded border border-border-strong bg-surface px-3 py-2 text-sm text-ink"
                   >
-                    <option value="MISSING_COMPONENT">MISSING_COMPONENT (Komponen Hilang)</option>
-                    <option value="DAMAGED_COMPONENT">DAMAGED_COMPONENT (Komponen Rusak)</option>
+                    <option value="MISSING_COMPONENT">Missing part</option>
+                    <option value="DAMAGED_COMPONENT">Damaged part</option>
                   </select>
                 </div>
 
@@ -357,7 +357,7 @@ export function CreateCasePage() {
                     htmlFor="case-component"
                     className="block text-xs font-semibold text-ink"
                   >
-                    Komponen BOM Terdampak (Opsional)
+                    Affected part (optional)
                   </label>
                   <select
                     id="case-component"
@@ -366,7 +366,7 @@ export function CreateCasePage() {
                     className="mt-1 block w-full min-h-[44px] rounded border border-border-strong bg-surface px-3 py-2 text-sm text-ink"
                   >
                     <option value="">
-                      Biarkan kosong (KITO identifikasi otomatis dari BOM)
+                      Let KITO identify the part
                     </option>
                     {selectedItem?.bomComponents.map((bom) => (
                       <option key={bom.id} value={bom.id}>
@@ -375,7 +375,7 @@ export function CreateCasePage() {
                     ))}
                   </select>
                   <p className="mt-1 text-[11px] text-ink-muted">
-                    Kosongkan jika pelanggan belum menyebutkan nama komponen secara pasti.
+                    Leave blank if the customer has not identified the part.
                   </p>
                 </div>
 
@@ -384,7 +384,7 @@ export function CreateCasePage() {
                     htmlFor="case-qty"
                     className="block text-xs font-semibold text-ink"
                   >
-                    Kuantitas Terdampak (min. 1) <span className="text-red-700">*</span>
+                    Affected quantity (min. 1) <span className="text-red-700">*</span>
                   </label>
                   <input
                     id="case-qty"
@@ -403,7 +403,7 @@ export function CreateCasePage() {
                       htmlFor="case-description"
                       className="block text-xs font-semibold text-ink"
                     >
-                      Deskripsi Keluhan (5 hingga 2000 karakter){' '}
+                      Issue description (5–2,000 characters){' '}
                       <span className="text-red-700">*</span>
                     </label>
                     <span
@@ -422,7 +422,7 @@ export function CreateCasePage() {
                     maxLength={2000}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Jelaskan kondisi komponen, nomor batch/unit jika ada, dan gejala yang dilaporkan klien..."
+                    placeholder="Describe the part’s condition, any batch or unit number, and what the customer reported…"
                     className="mt-1 block w-full rounded border border-border-strong bg-surface px-3 py-2 text-sm text-ink"
                   />
                 </div>
@@ -433,7 +433,7 @@ export function CreateCasePage() {
                     disabled={submitting || !selectedItem || !isDescriptionValid}
                     className="work-primary w-full text-sm disabled:opacity-55"
                   >
-                    {submitting ? 'Menyimpan Case...' : 'Buat Case & Buka Workspace'}
+                    {submitting ? 'Saving…' : 'Create case'}
                   </button>
                 </div>
               </form>

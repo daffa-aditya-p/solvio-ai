@@ -81,8 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ) {
         logout(
           err.code === 'TOKEN_EXPIRED'
-            ? 'Sesi Anda telah kedaluwarsa (TOKEN_EXPIRED). Silakan masuk kembali.'
-            : 'Sesi tidak valid atau telah berakhir (UNAUTHENTICATED). Silakan masuk kembali.'
+            ? 'Your session expired (TOKEN_EXPIRED). Sign in again.'
+            : 'Your session is invalid or has ended (UNAUTHENTICATED). Sign in again.'
         );
         return true;
       }
@@ -98,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((user) => {
         if (controller.signal.aborted) return;
         if (!(Date.parse(stored.session.expiresAt) > Date.now())) {
-          logout('Sesi Anda telah kedaluwarsa. Silakan masuk kembali.');
+          logout('Your session expired. Sign in again.');
           return;
         }
         const verified = { ...stored.session, user };
@@ -107,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted && !handleAuthError(error)) {
-          setSessionNotice('Sesi tidak dapat diverifikasi ke Core. Periksa koneksi lalu coba masuk lagi.');
+          setSessionNotice('Core could not verify your session. Check your connection and try signing in again.');
         }
       })
       .finally(() => {

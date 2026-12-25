@@ -10,7 +10,7 @@ export function isEvidenceMime(type: string): type is EvidenceMime {
 
 export async function validateEvidenceImage(blob: Blob): Promise<void> {
   if (blob.size > MAX_UPLOAD_BYTES) {
-    throw new SolvioApiError(413, { code: 'UPLOAD_TOO_LARGE', message: 'Ukuran berkas melebihi 10 MB.' });
+    throw new SolvioApiError(413, { code: 'UPLOAD_TOO_LARGE', message: 'The file exceeds the 10 MB limit.' });
   }
   const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
   const matches = (bytes: number[], offset = 0) => bytes.every((value, i) => header[offset + i] === value);
@@ -18,7 +18,7 @@ export async function validateEvidenceImage(blob: Blob): Promise<void> {
     (blob.type === 'image/png' && matches([137, 80, 78, 71, 13, 10, 26, 10])) ||
     (blob.type === 'image/webp' && matches([82, 73, 70, 70]) && matches([87, 69, 66, 80], 8));
   if (!valid) {
-    throw new SolvioApiError(415, { code: 'UNSUPPORTED_MEDIA', message: 'Isi berkas tidak cocok dengan format JPEG, PNG, atau WebP.' });
+    throw new SolvioApiError(415, { code: 'UNSUPPORTED_MEDIA', message: 'The file contents do not match a JPEG, PNG, or WebP image.' });
   }
 }
 

@@ -36,9 +36,9 @@ export function LiveCasePage() {
   return (
     <AppShell>
       <Link to="/cases" className="work-touch inline-flex items-center text-sm font-semibold text-accent hover:underline">
-        Kembali ke antrean
+        Back to case queue
       </Link>
-      {!current ? <p role="status" className="mt-4 text-sm">Memuat detail kasus dari Core…</p>
+      {!current ? <p role="status" className="mt-4 text-sm">Loading case details from Core…</p>
         : !detail ? <ErrorBanner error={current.error} onRetryOrRefresh={() => setAttempt((n) => n + 1)} />
         : (
           <>
@@ -51,7 +51,7 @@ export function LiveCasePage() {
               <p className="text-sm text-ink-muted">{detail.order.orderNumber} · {detail.order.customerName}</p>
             </header>
             <section className="work-ledger-section mt-5" aria-labelledby="live-case-complaint">
-              <h2 id="live-case-complaint" className="font-bold">Keluhan</h2>
+              <h2 id="live-case-complaint" className="font-bold">Reported issue</h2>
               <p className="mt-2 wrap-anywhere">{detail.description}</p>
               <p className="mt-2 text-sm text-ink-muted">
                 {[detail.orderItem.product?.name, detail.componentName, `${detail.affectedQuantity} unit terdampak`].filter(Boolean).join(' · ')}
@@ -59,7 +59,7 @@ export function LiveCasePage() {
               {detail.evidenceRequestNote && <p className="mt-3 text-sm">{detail.evidenceRequestNote}</p>}
             </section>
             <p className="border-t border-border pt-4 text-sm text-ink-muted">
-              Detail ini berasal dari Core. Bukti, investigasi KITO, dan tindakan Supervisor belum tersedia di mode live.
+              These details come from Core. Evidence, KITO investigations, and supervisor actions are not yet available in live mode.
             </p>
           </>
         )}

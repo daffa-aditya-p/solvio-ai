@@ -113,7 +113,7 @@ export function ActionStatusBadge({
 }
 
 export function CaseTypeTag({ caseType }: { caseType: CaseType }) {
-  const label = caseType === 'MISSING_COMPONENT' ? 'Komponen Hilang' : 'Komponen Rusak';
+  const label = caseType === 'MISSING_COMPONENT' ? 'Missing part' : 'Damaged part';
   return (
     <span className="inline-flex items-center rounded border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-ink">
       {label}

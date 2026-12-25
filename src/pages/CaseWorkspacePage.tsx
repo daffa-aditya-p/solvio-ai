@@ -179,7 +179,7 @@ export function CaseWorkspacePage() {
           role="status"
           className="rounded-md border border-border bg-surface p-8 text-center text-sm text-ink-muted"
         >
-          Memuat workspace investigasi case...
+          Loading case workspace…
         </div>
       ) : !caseDetail ? (
         <div className="space-y-4">
@@ -188,7 +188,7 @@ export function CaseWorkspacePage() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-approve hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Kembali ke Case Queue
+            Back to case queue
           </Link>
           <ErrorBanner error={error} onRetryOrRefresh={() => void fetchDetail()} />
         </div>
@@ -202,7 +202,7 @@ export function CaseWorkspacePage() {
                   className="work-touch inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  Kembali ke antrean
+                  Back to case queue
                 </Link>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h1 className="work-title wrap-anywhere">
@@ -217,7 +217,7 @@ export function CaseWorkspacePage() {
                   {caseDetail.description}
                 </p>
                 <div className="text-xs tabular-nums text-ink-muted">
-                  Pesanan {caseDetail.order.orderNumber} · Dibuat oleh {caseDetail.createdByEmail} pada{' '}
+                  Order {caseDetail.order.orderNumber} · Created by {caseDetail.createdByEmail} on{' '}
                   {formatDateTime(caseDetail.createdAt)}
                 </div>
               </div>
@@ -233,10 +233,10 @@ export function CaseWorkspacePage() {
                     <Play className="h-4 w-4" aria-hidden="true" />
                     <span>
                       {startingRun
-                        ? 'Memulai investigasi…'
+                        ? 'Starting investigation…'
                         : caseDetail.latestRun
-                          ? 'Mulai investigasi baru'
-                          : 'Mulai investigasi'}
+                          ? 'Start a new investigation'
+                          : 'Start investigation'}
                     </span>
                   </button>
                 )}
@@ -249,18 +249,18 @@ export function CaseWorkspacePage() {
                     className="inline-flex min-h-[44px] items-center gap-2 rounded bg-brand-walnut px-4 py-2 text-xs font-semibold text-surface hover:bg-wood-oak disabled:opacity-55"
                   >
                     <CheckSquare className="h-4 w-4" aria-hidden="true" />
-                    <span>{closingCase ? 'Menutup kasus…' : 'Tutup kasus'}</span>
+                    <span>{closingCase ? 'Closing case…' : 'Close case'}</span>
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={() => void fetchDetail()}
-                  aria-label="Muat ulang detail case"
+                  aria-label="Refresh case details"
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded border border-border-strong bg-surface-muted px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-muted"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Muat ulang</span>
+                  <span>Refresh</span>
                 </button>
               </div>
             </div>
@@ -275,12 +275,12 @@ export function CaseWorkspacePage() {
             />
           )}
 
-          <nav className="work-section-nav" aria-label="Bagian kasus">
-            <a href="#ringkasan">Ringkasan</a>
-            <a href="#konteks">Konteks &amp; bukti</a>
-            <a href="#investigasi">Investigasi KITO</a>
+          <nav className="work-section-nav" aria-label="Case sections">
+            <a href="#ringkasan">Overview</a>
+            <a href="#konteks">Context &amp; evidence</a>
+            <a href="#investigasi">KITO investigation</a>
             <a href="#proposal">Proposal</a>
-            <a href="#riwayat">Riwayat</a>
+            <a href="#riwayat">History</a>
           </nav>
 
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,.95fr)_minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -295,11 +295,11 @@ export function CaseWorkspacePage() {
                   <div className="flex items-center gap-3">
                     <KitoMascot size={38} variant="investigator" className="shrink-0" />
                     <div>
-                      <h2 id="heading-investigasi" className="text-base font-bold text-ink">KITO — Hasil investigasi</h2>
+                      <h2 id="heading-investigasi" className="text-base font-bold text-ink">KITO investigation results</h2>
                       <p className="mt-0.5 text-xs text-ink-muted" aria-live="polite">
                         {currentRun
-                          ? currentRun.currentStepLabel || (currentRun.failureMessage ?? `Status run: ${currentRun.status}`)
-                          : 'Belum dijalankan untuk kasus ini.'}
+                          ? currentRun.currentStepLabel || (currentRun.failureMessage ?? `Run status: ${currentRun.status}`)
+                          : 'No investigation has started for this case.'}
                       </p>
                     </div>
                   </div>
@@ -307,7 +307,7 @@ export function CaseWorkspacePage() {
                     <RunStatusBadge key={currentRun.status} status={currentRun.status} />
                   ) : (
                     <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink-muted">
-                      Belum dijalankan
+                      Not started
                     </span>
                   )}
                 </div>
@@ -315,14 +315,14 @@ export function CaseWorkspacePage() {
                 {currentRun && (
                   <p className="mt-3 text-[11px] tabular-nums text-ink-muted">
                     Run ID: <span className="break-all font-semibold text-ink">{currentRun.id}</span>
-                    {activeRunId ? ' · Investigasi aktif, halaman diperbarui otomatis.' : ''}
+                    {activeRunId ? ' · Investigation in progress. This page updates automatically.' : ''}
                   </p>
                 )}
 
                 {investigationEvents.length > 0 ? (
                   <ol className="mt-2 divide-y divide-[#ead9bf]">
                     {investigationEvents.map((evt) => {
-                      const needsAttention = /tidak tersedia|tidak cukup|manual review|bukti tambahan|gagal|out of stock/i.test(`${evt.title} ${evt.detail ?? ''}`);
+                      const needsAttention = /tidak tersedia|tidak cukup|manual review|bukti tambahan|gagal|out of stock|unavailable|insufficient|additional evidence|failed/i.test(`${evt.title} ${evt.detail ?? ''}`);
                       return (
                         <li key={evt.id} className="flex items-start gap-3 py-3.5">
                           {needsAttention ? (
@@ -345,7 +345,7 @@ export function CaseWorkspacePage() {
                   </ol>
                 ) : (
                   <div className="mt-4 rounded-xl border border-dashed border-border-strong bg-surface p-4 text-sm leading-relaxed text-ink-muted">
-                    Mulai investigasi untuk mencocokkan daftar komponen, bukti, stok gudang, dan jadwal teknisi.
+                    Start an investigation to check the parts list, evidence, warehouse stock, and technician availability.
                     {canStartInvestigation && (
                       <button
                         type="button"
@@ -354,7 +354,7 @@ export function CaseWorkspacePage() {
                         className="work-primary mt-3 text-xs disabled:opacity-55"
                       >
                         <Play className="h-4 w-4" aria-hidden="true" />
-                        <span>{startingRun ? 'Memulai investigasi…' : 'Mulai investigasi'}</span>
+                        <span>{startingRun ? 'Starting investigation…' : 'Start investigation'}</span>
                       </button>
                     )}
                   </div>
@@ -368,10 +368,10 @@ export function CaseWorkspacePage() {
               <div className="space-y-5 xl:sticky xl:top-24">
                 {resolutionSections.some(Boolean) ? resolutionSections : (
                   <section id="proposal" aria-labelledby="heading-proposal-empty" className="work-ledger-section">
-                    <h2 id="heading-proposal-empty" className="text-base font-bold text-ink">Proposal resolusi</h2>
+                    <h2 id="heading-proposal-empty" className="text-base font-bold text-ink">Resolution proposal</h2>
                     <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                      Belum ada proposal. Proposal KITO akan muncul di sini setelah investigasi selesai,
-                      lengkap dengan dasar rekomendasi dan tindakan yang perlu disetujui.
+                      No proposal yet. KITO will share its recommendation here after the investigation,
+                      along with its reasoning and any actions that need approval.
                     </p>
                   </section>
                 )}

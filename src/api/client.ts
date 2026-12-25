@@ -19,14 +19,14 @@ export function setApiMode(mode: ApiMode): void {
 
 function requireSession(session: AuthSession | null): AuthSession {
   if (session) return session;
-  throw new SolvioApiError(401, { code: 'UNAUTHENTICATED', message: 'Masuk untuk mengakses Core.' });
+  throw new SolvioApiError(401, { code: 'UNAUTHENTICATED', message: 'Sign in to access Core.' });
 }
 
 function requireDemo() {
   if (getApiMode() !== 'mock') {
     throw new SolvioApiError(409, {
       code: 'CASE_INVALID_STATE',
-      message: 'Langkah ini belum terhubung ke Core. Gunakan mode demo untuk mencoba alur investigasi.',
+      message: 'This action is not yet connected to Core. Use demo mode to try the investigation workflow.',
     });
   }
 }

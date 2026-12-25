@@ -14,7 +14,7 @@ export function ContextBomCard({ caseDetail }: { caseDetail: CaseDetail }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <h2 id="heading-context-bom" className="text-sm font-bold text-ink">
-          Konteks Order &amp; Struktur BOM
+          Order details &amp; bill of materials
         </h2>
         <span className="text-xs font-semibold tabular-nums text-ink-muted">
           {caseDetail.order.orderNumber} • {formatShortDate(caseDetail.order.orderDate)}
@@ -23,7 +23,7 @@ export function ContextBomCard({ caseDetail }: { caseDetail: CaseDetail }) {
 
       <div className="mt-3.5 grid grid-cols-1 gap-3 text-xs">
         <div className="rounded-xl border border-border bg-surface p-3.5">
-          <div className="font-semibold text-ink-muted">Pelanggan B2B &amp; Area Layanan</div>
+          <div className="font-semibold text-ink-muted">Business customer &amp; service area</div>
           <div className="mt-1 text-sm font-bold text-ink">
             {caseDetail.order.customerCompany}
           </div>
@@ -37,7 +37,7 @@ export function ContextBomCard({ caseDetail }: { caseDetail: CaseDetail }) {
         </div>
 
         <div className="rounded-xl border border-border bg-surface p-3.5">
-          <div className="font-semibold text-ink-muted">Item &amp; Komponen Terdampak</div>
+          <div className="font-semibold text-ink-muted">Affected item &amp; part</div>
           <div className="mt-1 text-sm font-bold text-ink">
             {caseDetail.affectedProduct.productName}
           </div>
@@ -46,36 +46,36 @@ export function ContextBomCard({ caseDetail }: { caseDetail: CaseDetail }) {
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="rounded border border-border bg-surface px-2 py-0.5 font-semibold tabular-nums text-ink">
-              Qty Terdampak: {caseDetail.affectedQuantity}
+              Affected quantity: {caseDetail.affectedQuantity}
             </span>
             <span className="rounded border border-border bg-surface px-2 py-0.5 font-semibold text-ink">
               {caseDetail.component
                 ? `${caseDetail.component.code} (${caseDetail.component.name})`
-                : 'Komponen belum ditentukan (identifikasi BOM oleh KITO)'}
+                : 'Part not specified. KITO can identify it from the bill of materials.'}
             </span>
           </div>
         </div>
       </div>
 
       <div className="mt-3 rounded-xl border border-border bg-surface/80 p-3.5">
-        <div className="text-xs font-semibold text-ink-muted">Deskripsi Keluhan</div>
+        <div className="text-xs font-semibold text-ink-muted">Issue description</div>
         <p className="mt-1 text-sm leading-relaxed text-ink">{caseDetail.description}</p>
       </div>
 
       {orderItem && (
         <div className="mt-4">
           <h3 className="text-xs font-bold text-ink-muted">
-            Daftar Komponen BOM Valid ({orderItem.sku})
+            Compatible parts ({orderItem.sku})
           </h3>
           <div className="mt-2 overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface-muted text-ink-muted">
-                  <th className="px-3 py-2 font-semibold">Kode</th>
-                  <th className="px-3 py-2 font-semibold">Komponen</th>
-                  <th className="px-3 py-2 font-semibold">Jalur</th>
-                  <th className="px-3 py-2 font-semibold text-right">Qty/Unit</th>
-                  <th className="px-3 py-2 font-semibold text-right">Stok Total</th>
+                  <th className="px-3 py-2 font-semibold">Code</th>
+                  <th className="px-3 py-2 font-semibold">Part</th>
+                  <th className="px-3 py-2 font-semibold">Resolution path</th>
+                  <th className="px-3 py-2 font-semibold text-right">Qty per unit</th>
+                  <th className="px-3 py-2 font-semibold text-right">Total stock</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

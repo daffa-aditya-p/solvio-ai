@@ -40,19 +40,19 @@ export function ActivityTimeline({ events }: { events: TimelineEvent[] }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#f7ecd9] px-5 py-4">
         <div>
           <h2 id="heading-timeline" className="text-lg font-bold tracking-tight">
-            Riwayat kasus
+            Case history
           </h2>
           <p className="mt-0.5 text-xs text-ink-muted">
             {events.length} aktivitas · Terlama ke terbaru
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter riwayat kasus">
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter case history">
           {(
             [
-              { id: 'ALL', label: 'Semua' },
+              { id: 'ALL', label: 'All' },
               { id: 'AGENT', label: 'KITO' },
-              { id: 'DECISION', label: 'Keputusan' },
+              { id: 'DECISION', label: 'Decisions' },
             ] as const
           ).map((tab) => (
             <button
@@ -74,7 +74,7 @@ export function ActivityTimeline({ events }: { events: TimelineEvent[] }) {
 
       {sortedEvents.length === 0 ? (
         <p className="p-4 text-xs text-ink-muted">
-          {events.length ? 'Tidak ada aktivitas dalam kategori ini. Pilih Semua untuk melihat riwayat.' : 'Aktivitas akan muncul saat kasus diperbarui.'}
+          {events.length ? 'No activity in this category. Choose All to see the full history.' : 'Activity will appear here as the case is updated.'}
         </p>
       ) : (
         <ol className="work-timeline my-2 mr-4 !ml-5">

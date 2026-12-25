@@ -47,14 +47,14 @@ function buildSvgEvidenceBlob(title: string, subtitle: string, accent: string): 
     <rect width="840" height="520" fill="#F1EFEA"/>
     <rect x="28" y="28" width="784" height="464" rx="8" fill="#FFFFFF" stroke="#C9C5BC" stroke-width="2"/>
     <rect x="28" y="28" width="784" height="56" rx="8" fill="#181C20"/>
-    <text x="52" y="63" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#F6E8D5">SOLVIO / CONTOH BUKTI DEMO</text>
+    <text x="52" y="63" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#F6E8D5">SOLVIO / SAMPLE EVIDENCE</text>
     <rect x="52" y="114" width="736" height="250" rx="6" fill="#F7F6F3" stroke="#E2E0DA" stroke-width="2"/>
     <circle cx="240" cy="239" r="64" fill="#F6E8D5" stroke="#1E242B" stroke-width="3"/>
     <path d="M210 239 L270 239 M240 209 L240 269" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>
     <rect x="340" y="175" width="405" height="128" rx="6" fill="#FFFFFF" stroke="#D5D2CA" stroke-width="1.5"/>
     <text x="364" y="218" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="${accent}">${safeTitle}</text>
     <text x="364" y="254" font-family="system-ui, sans-serif" font-size="16" fill="#4B5563">${safeSub}</text>
-    <text x="364" y="284" font-family="system-ui, sans-serif" font-size="13" fill="#6B7280">Ilustrasi untuk data demo, bukan foto pelanggan.</text>
+    <text x="364" y="284" font-family="system-ui, sans-serif" font-size="13" fill="#6B7280">Demo illustration, not a customer photo.</text>
   </svg>`;
   return new Blob([svg], { type: 'image/svg+xml' });
 }
@@ -143,13 +143,13 @@ function requireAuth(session: AuthSession | null): AuthSession {
   if (!session) {
     throw new SolvioApiError(401, {
       code: 'UNAUTHENTICATED',
-      message: 'Token otentikasi tidak ditemukan.',
+      message: 'Authentication token is missing.',
     });
   }
   if (new Date(session.expiresAt).getTime() <= Date.now()) {
     throw new SolvioApiError(401, {
       code: 'TOKEN_EXPIRED',
-      message: 'Token sesi telah kedaluwarsa.',
+      message: 'The session token has expired.',
     });
   }
   return session;
@@ -159,7 +159,7 @@ function requireSupervisor(session: AuthSession): void {
   if (session.user.role !== 'SUPERVISOR') {
     throw new SolvioApiError(403, {
       code: 'FORBIDDEN_ROLE',
-      message: 'Aksi ini hanya diizinkan untuk peran SUPERVISOR.',
+      message: 'Only supervisors can perform this action.',
     });
   }
 }
@@ -193,7 +193,7 @@ export const mockEngine = {
     if (!match || password !== match.password) {
       throw new SolvioApiError(401, {
         code: 'UNAUTHENTICATED',
-        message: 'Email atau kata sandi tidak cocok.',
+        message: 'Incorrect email or password.',
       });
     }
     return {
@@ -241,7 +241,7 @@ export const mockEngine = {
     if (!found) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: `Order ${orderId} tidak ditemukan.`,
+        message: `Order ${orderId} not found.`,
       });
     }
     return structuredClone(found);
@@ -300,20 +300,20 @@ export const mockEngine = {
     if (!input.orderId || !input.orderItemId) {
       throw new SolvioApiError(400, {
         code: 'VALIDATION_ERROR',
-        message: 'Order dan item produk wajib dipilih.',
+        message: 'Select an order and an order item.',
       });
     }
     if (!Number.isInteger(input.affectedQuantity) || input.affectedQuantity < 1) {
       throw new SolvioApiError(400, {
         code: 'VALIDATION_ERROR',
-        message: 'Kuantitas terdampak minimal 1.',
+        message: 'The affected quantity must be at least 1.',
       });
     }
     const descLen = input.description.trim().length;
     if (descLen < 5 || descLen > 2000) {
       throw new SolvioApiError(400, {
         code: 'VALIDATION_ERROR',
-        message: 'Deskripsi keluhan harus antara 5 hingga 2000 karakter.',
+        message: 'The issue description must be 5–2,000 characters.',
       });
     }
 
@@ -321,14 +321,14 @@ export const mockEngine = {
     if (!order) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Order yang dipilih tidak ditemukan.',
+        message: 'The selected order was not found.',
       });
     }
     const orderItem = order.items.find((i) => i.id === input.orderItemId);
     if (!orderItem) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Item produk pada order tidak ditemukan.',
+        message: 'The item was not found in this order.',
       });
     }
 
@@ -339,7 +339,7 @@ export const mockEngine = {
     if (input.componentId && !component) {
       throw new SolvioApiError(400, {
         code: 'VALIDATION_ERROR',
-        message: 'Komponen tidak valid untuk BOM produk terpilih.',
+        message: 'This part is not in the selected item’s bill of materials.',
       });
     }
 
@@ -378,10 +378,10 @@ export const mockEngine = {
     pushTimeline(newCase, {
       category: 'CASE_EVENT',
       eventType: 'CASE_CREATED',
-      title: 'Case dibuat oleh Customer Service',
+      title: 'Case opened by Customer Service',
       detail: component
-        ? `Komponen ${component.code} (${component.name}) sejumlah ${input.affectedQuantity} unit.`
-        : 'Komponen dibiarkan kosong agar diidentifikasi agen KITO dari BOM.',
+        ? `Part ${component.code} (${component.name}); quantity: ${input.affectedQuantity}.`
+        : 'No part selected. KITO can identify it from the bill of materials.',
       actorLabel: `${auth.user.fullName} (CS)`,
       occurredAt: timestamp,
     });
@@ -399,7 +399,7 @@ export const mockEngine = {
     if (!found) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: `Case ${caseId} tidak ditemukan.`,
+        message: `Case ${caseId} not found.`,
       });
     }
     return structuredClone(found);
@@ -421,11 +421,11 @@ export const mockEngine = {
     if (!target) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Case tidak ditemukan.',
+        message: 'Case not found.',
       });
     }
     if (target.status === 'CLOSED') {
-      throw new SolvioApiError(409, { code: 'CASE_INVALID_STATE', message: 'Kasus yang sudah ditutup tidak dapat menerima bukti.' });
+      throw new SolvioApiError(409, { code: 'CASE_INVALID_STATE', message: 'You cannot add evidence to a closed case.' });
     }
 
     const evId = makeId('ev');
@@ -465,7 +465,7 @@ export const mockEngine = {
     pushTimeline(target, {
       category: 'CASE_EVENT',
       eventType: 'EVIDENCE_UPLOADED',
-      title: `Evidence ${evidenceType} diunggah`,
+      title: `Evidence uploaded: ${evidenceType}`,
       detail: `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)${item.note ? `: ${item.note}` : ''}`,
       actorLabel: `${auth.user.fullName}`,
       occurredAt: timestamp,
@@ -478,9 +478,9 @@ export const mockEngine = {
       pushTimeline(target, {
         category: 'CASE_EVENT',
         eventType: 'CASE_READY_FOR_REINVESTIGATION',
-        title: 'Status kembali ke OPEN setelah bukti diterima',
-        detail: 'CS dapat memulai run investigasi KITO baru untuk memproses bukti terbaru.',
-        actorLabel: 'Sistem Workspace',
+        title: 'Case reopened after evidence was received',
+        detail: 'Customer Service can start a new KITO investigation to review the latest evidence.',
+        actorLabel: 'Workspace system',
         occurredAt: new Date(Date.now() + 10).toISOString(),
       });
     }
@@ -503,7 +503,7 @@ export const mockEngine = {
     if (!ev) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Berkas evidence tidak ditemukan.',
+        message: 'Evidence file not found.',
       });
     }
     if (Object.prototype.hasOwnProperty.call(SEED_EVIDENCE_SVG_DATA, evidenceId)) {
@@ -516,7 +516,7 @@ export const mockEngine = {
     const stored = sessionStorage.getItem(`${EVIDENCE_BLOB_PREFIX}${evidenceId}`);
     const image = stored && await readStoredEvidenceImage(stored, ev.mimeType, ev.sizeBytes);
     if (image) return image;
-    throw new SolvioApiError(404, { code: 'NOT_FOUND', message: 'Foto asli tidak tersedia di sesi demo ini.' });
+    throw new SolvioApiError(404, { code: 'NOT_FOUND', message: 'The original photo is unavailable in this demo session.' });
   },
 
   async startAgentRun(session: AuthSession | null, caseId: string): Promise<AgentRun> {
@@ -530,7 +530,7 @@ export const mockEngine = {
       saveDb(db);
       throw new SolvioApiError(errCode === 'RATE_LIMITED' ? 429 : 502, {
         code: errCode,
-        message: `Simulasi error ${errCode} saat mengirim investigasi ke agen KITO.`,
+        message: `Simulated ${errCode} error while starting the KITO investigation.`,
       });
     }
 
@@ -538,19 +538,19 @@ export const mockEngine = {
     if (!target) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Case tidak ditemukan.',
+        message: 'Case not found.',
       });
     }
     if (target.activeRun && (target.activeRun.status === 'QUEUED' || target.activeRun.status === 'RUNNING')) {
       throw new SolvioApiError(409, {
         code: 'ACTIVE_RUN_EXISTS',
-        message: 'Investigasi aktif sedang berjalan untuk case ini.',
+        message: 'This case already has an active investigation.',
       });
     }
     if (target.status !== 'OPEN' && target.status !== 'NEEDS_MANUAL_REVIEW') {
       throw new SolvioApiError(409, {
         code: 'CASE_INVALID_STATE',
-        message: `Investigasi hanya dapat dimulai saat status OPEN atau NEEDS_MANUAL_REVIEW (saat ini: ${target.status}).`,
+        message: `Investigations can start only for OPEN or NEEDS_MANUAL_REVIEW cases (current status: ${target.status}).`,
       });
     }
 
@@ -559,7 +559,7 @@ export const mockEngine = {
       id: makeId('run'),
       caseId: target.id,
       status: 'QUEUED',
-      currentStepLabel: 'Antrean orkestrasi KITO diterima',
+      currentStepLabel: 'KITO investigation queued',
       failureCode: null,
       failureMessage: null,
       startedAt,
@@ -575,8 +575,8 @@ export const mockEngine = {
     pushTimeline(target, {
       category: 'AGENT_EVENT',
       eventType: 'RUN_STARTED',
-      title: `Investigasi KITO dimulai (${run.id})`,
-      detail: `Dipicu oleh ${auth.user.fullName} (${auth.user.role === 'SUPERVISOR' ? 'Supervisor' : 'CS'}).`,
+      title: `KITO investigation started (${run.id})`,
+      detail: `Started by ${auth.user.fullName} (${auth.user.role === 'SUPERVISOR' ? 'Supervisor' : 'CS'}).`,
       actorLabel: 'KITO Agent',
       occurredAt: startedAt,
       metadata: { runId: run.id },
@@ -598,7 +598,7 @@ export const mockEngine = {
     if (!target) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Case tidak ditemukan.',
+        message: 'Case not found.',
       });
     }
 
@@ -612,7 +612,7 @@ export const mockEngine = {
     if (!run) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Run investigasi tidak ditemukan.',
+        message: 'Investigation run not found.',
       });
     }
 
@@ -633,13 +633,13 @@ export const mockEngine = {
     // Step progression based on elapsed time so polling feels authentic & deterministic
     if (run.status === 'QUEUED' && elapsedMs >= 650) {
       run.status = 'RUNNING';
-      run.currentStepLabel = 'Memeriksa BOM produk & riwayat order';
+      run.currentStepLabel = 'Checking the bill of materials and order history';
       run.updatedAt = now;
       pushTimeline(target, {
         category: 'AGENT_EVENT',
         eventType: 'TOOL_CALL_STARTED',
-        title: 'Memeriksa struktur BOM order',
-        detail: `Menjalankan lookup_order_bom untuk ${target.order.orderNumber} (${target.affectedProduct.sku}).`,
+        title: 'Checking the order’s bill of materials',
+        detail: `Running lookup_order_bom for ${target.order.orderNumber} (${target.affectedProduct.sku}).`,
         actorLabel: 'KITO Agent',
         occurredAt: now,
         metadata: { runId },
@@ -668,21 +668,21 @@ export const mockEngine = {
           pushTimeline(target, {
             category: 'AGENT_EVENT',
             eventType: 'FACT_IDENTIFIED',
-            title: `Komponen BOM diidentifikasi: ${matched.code}`,
-            detail: `KITO memetakan keluhan ke ${matched.name} (${matched.replaceability}).`,
+            title: `BOM part identified: ${matched.code}`,
+            detail: `KITO matched the reported issue to ${matched.name} (${matched.replaceability}).`,
             actorLabel: 'KITO Agent',
             occurredAt: now,
             metadata: { runId },
           });
         }
 
-        run.currentStepLabel = 'Memvalidasi bukti foto & ketersediaan gudang/teknisi';
+        run.currentStepLabel = 'Checking photo evidence, stock, and technician availability';
         run.updatedAt = now;
         pushTimeline(target, {
           category: 'AGENT_EVENT',
           eventType: 'TOOL_CALL_SUCCEEDED',
-          title: 'Validasi stok gudang & slot area layanan selesai',
-          detail: `Memeriksa stok ${target.component?.code ?? 'BOM'} dan slot layanan ${target.order.serviceArea}.`,
+          title: 'Checked warehouse stock and service-area availability',
+          detail: `Checked stock for ${target.component?.code ?? 'BOM'} and service slots in ${target.order.serviceArea}.`,
           actorLabel: 'KITO Agent',
           occurredAt: now,
           metadata: { runId },
@@ -711,14 +711,14 @@ export const mockEngine = {
 
       if (needsEvidence) {
         run.status = 'NEEDS_INPUT';
-        run.currentStepLabel = 'Menunggu unggahan bukti foto dari CS';
+        run.currentStepLabel = 'Waiting for photo evidence from Customer Service';
         run.updatedAt = now;
         run.finishedAt = now;
 
         target.status = 'WAITING_FOR_EVIDENCE';
         target.requestedEvidenceType = 'DAMAGE_PHOTO';
         target.evidenceRequestNote =
-          'Untuk memverifikasi tingkat kerusakan komponen sebelum mengirim pengganti atau menjadwalkan teknisi, unggah minimal 1 DAMAGE_PHOTO yang memperlihatkan kerusakan.';
+          'Upload at least one DAMAGE_PHOTO so KITO can assess the damage before shipping a replacement or booking a technician.';
         target.activeRun = null;
         target.latestRun = run;
         target.updatedAt = now;
@@ -726,7 +726,7 @@ export const mockEngine = {
         pushTimeline(target, {
           category: 'AGENT_EVENT',
           eventType: 'EVIDENCE_REQUESTED',
-          title: 'KITO meminta unggahan DAMAGE_PHOTO',
+          title: 'KITO requested a DAMAGE_PHOTO',
           detail: target.evidenceRequestNote,
           actorLabel: 'KITO Agent',
           occurredAt: now,
@@ -735,8 +735,8 @@ export const mockEngine = {
         pushTimeline(target, {
           category: 'AGENT_EVENT',
           eventType: 'RUN_STATUS_CHANGED',
-          title: 'Status run berubah ke NEEDS_INPUT',
-          detail: 'Case berpindah ke WAITING_FOR_EVIDENCE.',
+          title: 'Run status changed to NEEDS_INPUT',
+          detail: 'Case moved to WAITING_FOR_EVIDENCE.',
           actorLabel: 'KITO Agent',
           occurredAt: now,
           metadata: { runId },
@@ -752,9 +752,9 @@ export const mockEngine = {
 
       if (needsManualReview) {
         run.status = 'NEEDS_MANUAL_REVIEW';
-        run.currentStepLabel = 'Stok komponen tidak mencukupi di semua gudang';
+        run.currentStepLabel = 'Insufficient stock across all warehouses';
         run.failureCode = 'INSUFFICIENT_STOCK';
-        run.failureMessage = `Stok tersedia ${comp.warehouseStockTotal} unit, lebih kecil dari kebutuhan ${target.affectedQuantity} unit.`;
+        run.failureMessage = `Available stock: ${comp.warehouseStockTotal}. Required quantity: ${target.affectedQuantity}.`;
         run.updatedAt = now;
         run.finishedAt = now;
 
@@ -766,8 +766,8 @@ export const mockEngine = {
         pushTimeline(target, {
           category: 'AGENT_EVENT',
           eventType: 'REPLANNING_STARTED',
-          title: 'Replanning: memeriksa gudang cadangan',
-          detail: `Mencari stok alternatif untuk ${comp.code}.`,
+          title: 'Checking alternative warehouses',
+          detail: `Looking for alternative stock for ${comp.code}.`,
           actorLabel: 'KITO Agent',
           occurredAt: now,
           metadata: { runId },
@@ -775,8 +775,8 @@ export const mockEngine = {
         pushTimeline(target, {
           category: 'AGENT_EVENT',
           eventType: 'REPLANNING_COMPLETED',
-          title: 'Replanning selesai: tidak ada gudang memenuhi kuantitas',
-          detail: `Total stok nasional ${comp.warehouseStockTotal} unit < ${target.affectedQuantity} unit.`,
+          title: 'No warehouse has sufficient stock',
+          detail: `Total stock: ${comp.warehouseStockTotal}. Required quantity: ${target.affectedQuantity}.`,
           actorLabel: 'KITO Agent',
           occurredAt: now,
           metadata: { runId },
@@ -784,8 +784,8 @@ export const mockEngine = {
         pushTimeline(target, {
           category: 'AGENT_EVENT',
           eventType: 'RUN_STATUS_CHANGED',
-          title: 'Run berakhir NEEDS_MANUAL_REVIEW',
-          detail: 'Menunggu tindak lanjut manual atau investigasi ulang setelah stok diperbarui.',
+          title: 'Run ended in NEEDS_MANUAL_REVIEW',
+          detail: 'Follow up manually or start a new investigation after restocking.',
           actorLabel: 'KITO Agent',
           occurredAt: now,
           metadata: { runId },
@@ -805,12 +805,12 @@ export const mockEngine = {
             runId,
             proposalType: 'SCHEDULE_TECHNICIAN',
             status: 'PENDING_APPROVAL',
-            summary: `Jadwalkan teknisi lapangan (${target.order.serviceArea}) untuk penanganan ${comp.name}.`,
-            rationale: `Komponen ${comp.code} diklasifikasikan TECHNICIAN_REQUIRED sehingga memerlukan pemasangan dan kalibrasi oleh teknisi resmi di lokasi klien.`,
+            summary: `Book a technician in ${target.order.serviceArea} to service ${comp.name}.`,
+            rationale: `Part ${comp.code} is marked TECHNICIAN_REQUIRED. It needs on-site installation and calibration by an authorised technician.`,
             supportingFacts: [
-              `Komponen ${comp.code} terkonfirmasi pada BOM ${target.affectedProduct.sku}.`,
-              `Area layanan pelanggan ${target.order.serviceArea} memiliki slot teknisi tersedia.`,
-              `Jumlah unit terdampak: ${target.affectedQuantity} unit.`,
+              `Part ${comp.code} was confirmed in the bill of materials for ${target.affectedProduct.sku}.`,
+              `A technician slot is available in ${target.order.serviceArea}.`,
+              `Affected quantity: ${target.affectedQuantity}.`,
             ],
             action: {
               slotId: 'slot_auto_01',
@@ -821,7 +821,7 @@ export const mockEngine = {
               componentId: comp.id,
               componentName: comp.name,
             },
-            customerMessageDraft: `Halo ${target.order.contactName} (${target.order.customerCompany}), laporan untuk ${target.order.orderNumber} telah kami verifikasi. Teknisi kami dijadwalkan hadir pada 16 Desember 2026 pukul 13:00-15:00 WIB setelah otorisasi supervisor.`,
+            customerMessageDraft: `Hello ${target.order.contactName} (${target.order.customerCompany}), we verified your report for ${target.order.orderNumber}. A technician is scheduled for 16 December 2026, 13:00–15:00 WIB, pending supervisor approval.`,
             rejectionReason: null,
             reviewedByEmail: null,
             reviewedAt: null,
@@ -833,14 +833,14 @@ export const mockEngine = {
             runId,
             proposalType: 'SHIP_REPLACEMENT_COMPONENT',
             status: 'PENDING_APPROVAL',
-            summary: `Kirim ${target.affectedQuantity} unit ${comp.name} (${comp.code}) dari Gudang Cikarang Hub.`,
-            rationale: `Komponen ${comp.code} bertipe SHIPPABLE_PART yang dapat dipasang langsung di lokasi klien, dan stok Gudang Cikarang Hub mencukupi (${comp.warehouseStockTotal} unit tersedia).`,
+            summary: `Ship ${target.affectedQuantity} × ${comp.name} (${comp.code}) from Cikarang Hub.`,
+            rationale: `Part ${comp.code} is marked SHIPPABLE_PART and can be fitted on-site. Cikarang Hub has sufficient stock (${comp.warehouseStockTotal} available).`,
             supportingFacts: [
-              `Komponen ${comp.code} cocok dengan BOM item ${target.affectedProduct.productName}.`,
-              `Stok Gudang Cikarang Hub tersedia ${comp.warehouseStockTotal} unit untuk permintaan ${target.affectedQuantity} unit.`,
+              `Part ${comp.code} matches the bill of materials for ${target.affectedProduct.productName}.`,
+              `Cikarang Hub has ${comp.warehouseStockTotal} in stock for this request of ${target.affectedQuantity}.`,
               target.evidences.length > 0
-                ? `${target.evidences.length} berkas bukti pendukung telah diverifikasi.`
-                : 'Keluhan komponen hilang tidak memerlukan foto kerusakan tambahan.',
+                ? `Evidence files verified: ${target.evidences.length}.`
+                : 'Missing-part reports do not require additional damage photos.',
             ],
             action: {
               componentId: comp.id,
@@ -852,7 +852,7 @@ export const mockEngine = {
               warehouseCity: 'Kab. Bekasi',
               availableStock: comp.warehouseStockTotal,
             },
-            customerMessageDraft: `Halo ${target.order.contactName} (${target.order.customerCompany}), laporan untuk ${target.order.orderNumber} telah diverifikasi. Kami akan mengirimkan ${target.affectedQuantity} unit ${comp.name} dari Gudang Cikarang Hub setelah disetujui supervisor.`,
+            customerMessageDraft: `Hello ${target.order.contactName} (${target.order.customerCompany}), we verified your report for ${target.order.orderNumber}. We will ship ${target.affectedQuantity} × ${comp.name} from Cikarang Hub once a supervisor approves the request.`,
             rejectionReason: null,
             reviewedByEmail: null,
             reviewedAt: null,
@@ -860,7 +860,7 @@ export const mockEngine = {
           };
 
       run.status = 'COMPLETED';
-      run.currentStepLabel = 'Proposal resolusi dibuat & menunggu persetujuan Supervisor';
+      run.currentStepLabel = 'Resolution proposed; waiting for supervisor approval';
       run.updatedAt = now;
       run.finishedAt = now;
 
@@ -873,7 +873,7 @@ export const mockEngine = {
       pushTimeline(target, {
         category: 'PROPOSAL_EVENT',
         eventType: 'PROPOSAL_CREATED',
-        title: `Proposal ${newProposal.proposalType} dibuat`,
+        title: `Proposal created: ${newProposal.proposalType}`,
         detail: newProposal.summary,
         actorLabel: 'KITO Agent',
         occurredAt: now,
@@ -882,8 +882,8 @@ export const mockEngine = {
       pushTimeline(target, {
         category: 'AGENT_EVENT',
         eventType: 'RUN_STATUS_CHANGED',
-        title: 'Status run berubah ke COMPLETED',
-        detail: 'Case berpindah ke AWAITING_APPROVAL.',
+        title: 'Run status changed to COMPLETED',
+        detail: 'Case moved to AWAITING_APPROVAL.',
         actorLabel: 'KITO Agent',
         occurredAt: now,
         metadata: { runId },
@@ -906,14 +906,14 @@ export const mockEngine = {
     if (!target || !target.proposal) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Proposal tidak ditemukan.',
+        message: 'Proposal not found.',
       });
     }
 
     if (target.proposal.status === 'STALE') {
       throw new SolvioApiError(409, {
         code: 'PROPOSAL_STALE',
-        message: 'Proposal sudah berstatus STALE karena data stok/slot berubah. Mulai investigasi baru.',
+        message: 'The proposal is STALE because stock or technician availability changed. Start a new investigation.',
       });
     }
 
@@ -922,30 +922,30 @@ export const mockEngine = {
       const now = nowIso();
       target.proposal.status = 'STALE';
       target.proposal.staleReason =
-        'Stok gudang atau ketersediaan slot teknisi berubah saat verifikasi transaksi (409 PROPOSAL_STALE). Case dikembalikan ke OPEN.';
+        'Stock or technician availability changed during verification (409 PROPOSAL_STALE). The case returned to OPEN.';
       target.status = 'OPEN';
       target.updatedAt = now;
 
       pushTimeline(target, {
         category: 'PROPOSAL_EVENT',
         eventType: 'PROPOSAL_MARKED_STALE',
-        title: 'Persetujuan ditolak sistem: Proposal STALE (409)',
+        title: 'Approval blocked: STALE proposal (409)',
         detail: target.proposal.staleReason,
-        actorLabel: 'Sistem Validasi Transaksi',
+        actorLabel: 'Transaction validation system',
         occurredAt: now,
       });
 
       saveDb(db);
       throw new SolvioApiError(409, {
         code: 'PROPOSAL_STALE',
-        message: 'Data sumber berubah sejak proposal dibuat. Case dikembalikan ke OPEN.',
+        message: 'Source data changed after the proposal was created. The case returned to OPEN.',
       });
     }
 
     if (target.proposal.status !== 'PENDING_APPROVAL' || target.status !== 'AWAITING_APPROVAL') {
       throw new SolvioApiError(409, {
         code: 'CASE_INVALID_STATE',
-        message: 'Proposal tidak dalam status PENDING_APPROVAL.',
+        message: 'The proposal is not in PENDING_APPROVAL.',
       });
     }
 
@@ -1019,8 +1019,8 @@ export const mockEngine = {
     pushTimeline(target, {
       category: 'APPROVAL_EVENT',
       eventType: 'PROPOSAL_APPROVED',
-      title: 'Proposal disetujui Supervisor',
-      detail: `${target.proposal.proposalType} dieksekusi oleh ${auth.user.fullName}.`,
+      title: 'Supervisor approved the proposal',
+      detail: `${auth.user.fullName} started ${target.proposal.proposalType}.`,
       actorLabel: `${auth.user.fullName} (Supervisor)`,
       occurredAt: now,
     });
@@ -1029,10 +1029,10 @@ export const mockEngine = {
       eventType: 'ACTION_IN_PROGRESS',
       title:
         action.replacementRequest
-          ? `Replacement request ${action.replacementRequest.referenceCode} dibuat (REQUESTED)`
-          : `Service booking ${action.serviceBooking?.bookingReference} dibuat (BOOKED)`,
-      detail: 'Menunggu konfirmasi selesai manual oleh Supervisor.',
-      actorLabel: 'Sistem Fulfilment',
+          ? `Replacement request ${action.replacementRequest.referenceCode} created (REQUESTED)`
+          : `Service booking ${action.serviceBooking?.bookingReference} created (BOOKED)`,
+      detail: 'Waiting for a supervisor to confirm completion.',
+      actorLabel: 'Fulfilment system',
       occurredAt: now,
     });
 
@@ -1052,7 +1052,7 @@ export const mockEngine = {
     if (reason.trim().length < 3) {
       throw new SolvioApiError(400, {
         code: 'VALIDATION_ERROR',
-        message: 'Alasan penolakan wajib diisi minimal 3 karakter.',
+        message: 'Enter a reason for rejection of at least 3 characters.',
       });
     }
 
@@ -1061,13 +1061,13 @@ export const mockEngine = {
     if (!target || !target.proposal) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Proposal tidak ditemukan.',
+        message: 'Proposal not found.',
       });
     }
     if (target.proposal.status !== 'PENDING_APPROVAL') {
       throw new SolvioApiError(409, {
         code: 'CASE_INVALID_STATE',
-        message: 'Hanya proposal berstatus PENDING_APPROVAL yang dapat ditolak.',
+        message: 'Only proposals in PENDING_APPROVAL can be rejected.',
       });
     }
 
@@ -1082,8 +1082,8 @@ export const mockEngine = {
     pushTimeline(target, {
       category: 'APPROVAL_EVENT',
       eventType: 'PROPOSAL_REJECTED',
-      title: 'Proposal ditolak Supervisor',
-      detail: `Alasan: ${reason.trim()}. Case dipindahkan ke NEEDS_MANUAL_REVIEW.`,
+      title: 'Supervisor rejected the proposal',
+      detail: `Reason: ${reason.trim()}. Case moved to NEEDS_MANUAL_REVIEW.`,
       actorLabel: `${auth.user.fullName} (Supervisor)`,
       occurredAt: now,
     });
@@ -1102,13 +1102,13 @@ export const mockEngine = {
     if (!target || !target.resolutionAction) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Resolution action tidak ditemukan.',
+        message: 'Resolution action not found.',
       });
     }
     if (target.resolutionAction.status !== 'IN_PROGRESS') {
       throw new SolvioApiError(409, {
         code: 'CASE_INVALID_STATE',
-        message: 'Hanya tindakan berstatus IN_PROGRESS yang dapat ditandai selesai.',
+        message: 'Only actions in IN_PROGRESS can be marked complete.',
       });
     }
 
@@ -1133,9 +1133,9 @@ export const mockEngine = {
       category: 'ACTION_EVENT',
       eventType: 'ACTION_MARKED_COMPLETED',
       title: target.resolutionAction.replacementRequest
-        ? 'Pengiriman komponen ditandai DELIVERED'
-        : 'Kunjungan teknisi ditandai COMPLETED',
-      detail: 'Status case berubah ke RESOLVED dan siap ditutup oleh Supervisor.',
+        ? 'Parts shipment marked DELIVERED'
+        : 'Technician visit marked COMPLETED',
+      detail: 'The case is now RESOLVED and a supervisor can close it.',
       actorLabel: `${auth.user.fullName} (Supervisor)`,
       occurredAt: now,
     });
@@ -1154,13 +1154,13 @@ export const mockEngine = {
     if (!target) {
       throw new SolvioApiError(404, {
         code: 'NOT_FOUND',
-        message: 'Case tidak ditemukan.',
+        message: 'Case not found.',
       });
     }
     if (target.status !== 'RESOLVED') {
       throw new SolvioApiError(409, {
         code: 'CASE_INVALID_STATE',
-        message: 'Case hanya dapat ditutup ketika berstatus RESOLVED.',
+        message: 'Only cases in RESOLVED can be closed.',
       });
     }
 
@@ -1172,8 +1172,8 @@ export const mockEngine = {
     pushTimeline(target, {
       category: 'CASE_EVENT',
       eventType: 'CASE_CLOSED',
-      title: 'Case ditutup (CLOSED)',
-      detail: 'Seluruh siklus resolusi komponen telah selesai dan diarsipkan.',
+      title: 'Case closed (CLOSED)',
+      detail: 'The parts resolution is complete and the case has been archived.',
       actorLabel: `${auth.user.fullName} (Supervisor)`,
       occurredAt: now,
     });

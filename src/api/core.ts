@@ -11,7 +11,7 @@ const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 function requireUuid(value: string, resource: string) {
   if (value.length !== 36 || !UUID.test(value)) {
-    throw new SolvioApiError(400, { code: 'VALIDATION_ERROR', message: `ID ${resource} bukan UUID yang valid.` });
+    throw new SolvioApiError(400, { code: 'VALIDATION_ERROR', message: `Invalid ${resource} ID: expected a UUID.` });
   }
 }
 
@@ -61,7 +61,7 @@ export function createCoreApi(baseUrl: string, fetcher?: typeof fetch) {
       }));
     },
     async getOrderDetail(session: CoreAuth, orderId: string) {
-      requireUuid(orderId, 'pesanan');
+      requireUuid(orderId, 'order');
       return unpack(api.GET('/api/v1/orders/{orderId}', {
         headers: bearer(session), params: { path: { orderId } },
       }));
@@ -79,7 +79,7 @@ export function createCoreApi(baseUrl: string, fetcher?: typeof fetch) {
       }));
     },
     async getCase(session: CoreAuth, caseId: string, signal?: AbortSignal) {
-      requireUuid(caseId, 'kasus');
+      requireUuid(caseId, 'case');
       return unpack(api.GET('/api/v1/cases/{caseId}', {
         headers: bearer(session), params: { path: { caseId } }, signal,
       }));

@@ -99,11 +99,11 @@ export function ProposalReviewCard({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div>
           <h2 id="heading-proposal" className="text-sm font-bold text-ink">
-            Proposal Resolusi KITO
+            KITO resolution proposal
           </h2>
           <div className="mt-0.5 text-xs font-medium text-ink-muted">
-            {shipAction ? 'Pengiriman komponen' : techAction ? 'Kunjungan teknisi' : proposal.proposalType}
-            {' · '}Investigasi <span className="wrap-anywhere">{proposal.runId}</span>
+            {shipAction ? 'Parts shipment' : techAction ? 'Technician visit' : proposal.proposalType}
+            {' · '}Investigation <span className="wrap-anywhere">{proposal.runId}</span>
           </div>
         </div>
         <ProposalStatusBadge status={proposal.status} />
@@ -125,11 +125,11 @@ export function ProposalReviewCard({
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-orange-800" aria-hidden="true" />
             <div className="space-y-2">
               <p className="font-bold text-orange-900">
-                Proposal Kedaluwarsa (409 PROPOSAL_STALE)
+                Proposal is out of date (409 PROPOSAL_STALE)
               </p>
               <p className="leading-relaxed">
                 {proposal.staleReason ||
-                  'Data stok gudang atau ketersediaan slot teknisi berubah setelah proposal ini disusun, sehingga sistem mengembalikan case ke status OPEN.'}
+                  'Warehouse stock or technician availability changed after this proposal was created, so the case returned to OPEN.'}
               </p>
               {caseDetail.status === 'OPEN' && !caseDetail.activeRun && (
                 <button
@@ -141,8 +141,8 @@ export function ProposalReviewCard({
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     {startingNewRun
-                      ? 'Memulai investigasi…'
-                      : 'Mulai investigasi baru'}
+                      ? 'Starting investigation…'
+                      : 'Start a new investigation'}
                   </span>
                 </button>
               )}
@@ -153,7 +153,7 @@ export function ProposalReviewCard({
 
       <div className="mt-5 space-y-5 text-sm">
         <div className="rounded-xl border border-border bg-surface p-4">
-          <h3 className="work-label text-ink-muted">Tindakan yang disarankan</h3>
+          <h3 className="work-label text-ink-muted">Recommended action</h3>
           <p className="mt-2 text-lg font-bold leading-snug tracking-tight text-ink">{proposal.summary}</p>
         </div>
 
@@ -161,23 +161,23 @@ export function ProposalReviewCard({
         {shipAction && (
           <dl className="work-readout grid grid-cols-1 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-ink-muted">Komponen Pengganti</dt>
+              <dt className="text-ink-muted">Replacement part</dt>
               <dd className="font-semibold text-ink">
                 {shipAction.componentName} ({shipAction.componentCode})
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Kuantitas Pengiriman</dt>
+              <dt className="text-ink-muted">Quantity to ship</dt>
               <dd className="font-bold tabular-nums text-ink">{shipAction.quantity} unit</dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Gudang Sumber</dt>
+              <dt className="text-ink-muted">Source warehouse</dt>
               <dd className="font-semibold text-ink">
                 {shipAction.warehouseName} ({shipAction.warehouseCity})
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Stok Tersedia di Gudang</dt>
+              <dt className="text-ink-muted">Warehouse stock</dt>
               <dd className="font-bold tabular-nums text-approve">
                 {shipAction.availableStock} unit
               </dd>
@@ -188,24 +188,24 @@ export function ProposalReviewCard({
         {techAction && (
           <dl className="work-readout grid grid-cols-1 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-ink-muted">Teknisi Ditugaskan</dt>
+              <dt className="text-ink-muted">Assigned technician</dt>
               <dd className="font-semibold text-ink">{techAction.technicianName}</dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Area Layanan</dt>
+              <dt className="text-ink-muted">Service area</dt>
               <dd className="font-semibold tabular-nums text-ink">
                 {techAction.serviceArea}
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Jadwal Slot</dt>
+              <dt className="text-ink-muted">Scheduled visit</dt>
               <dd className="font-bold tabular-nums text-ink">
                 {techAction.scheduledDate} ({techAction.timeWindow})
               </dd>
             </div>
             {techAction.componentName && (
               <div>
-                <dt className="text-ink-muted">Komponen Terkait</dt>
+                <dt className="text-ink-muted">Related part</dt>
                 <dd className="font-semibold text-ink">{techAction.componentName}</dd>
               </div>
             )}
@@ -213,12 +213,12 @@ export function ProposalReviewCard({
         )}
 
         <div>
-          <h3 className="work-label text-ink-muted">Dasar rekomendasi</h3>
+          <h3 className="work-label text-ink-muted">Why KITO recommends this</h3>
           <p className="mt-1 text-sm leading-relaxed text-ink">{proposal.rationale}</p>
         </div>
 
         <div>
-          <h3 className="work-label text-ink-muted">Fakta pendukung</h3>
+          <h3 className="work-label text-ink-muted">Supporting facts</h3>
           <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-ink">
             {proposal.supportingFacts.map((fact, idx) => (
               <li key={idx} className="flex items-start gap-2">
@@ -235,9 +235,9 @@ export function ProposalReviewCard({
             <div role="note" className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
               <p>
-                <strong>Perlu persetujuan Supervisor.</strong>{' '}
-                Approval akan membuat reservasi dan permintaan penggantian di sistem.
-                Ini belum mengirim barang dan belum menandai kasus selesai.
+                <strong>Supervisor approval required.</strong>{' '}
+                Approval creates a reservation and a replacement request in the system.
+                It does not ship the parts or close the case.
               </p>
             </div>
             {!rejectOpen ? (
@@ -249,7 +249,7 @@ export function ProposalReviewCard({
                   className="work-approve text-sm disabled:opacity-55"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
-                  {submitting ? 'Memproses…' : 'Setujui dan jalankan'}
+                  {submitting ? 'Processing…' : 'Approve and proceed'}
                 </button>
                 <button
                   type="button"
@@ -258,7 +258,7 @@ export function ProposalReviewCard({
                   className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[.7rem] border border-red-300 bg-surface px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-50 disabled:opacity-55"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
-                  Tolak proposal
+                  Reject proposal
                 </button>
               </div>
             ) : (
@@ -267,7 +267,7 @@ export function ProposalReviewCard({
                   htmlFor="reject-reason-input"
                   className="block text-xs font-bold text-ink"
                 >
-                  Alasan Penolakan (wajib minimal 3 karakter) <span className="text-red-700">*</span>
+                  Reason for rejection (at least 3 characters) <span className="text-red-700">*</span>
                 </label>
                 <textarea
                   id="reject-reason-input"
@@ -276,7 +276,7 @@ export function ProposalReviewCard({
                   minLength={3}
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
-                  placeholder="Jelaskan alasan penolakan atau instruksi tindak lanjut..."
+                  placeholder="Explain why the proposal was rejected or give follow-up instructions…"
                   className="block w-full rounded border border-border-strong bg-surface px-3 py-2 text-xs text-ink"
                 />
                 <div className="flex flex-wrap items-center gap-2">
@@ -285,7 +285,7 @@ export function ProposalReviewCard({
                     disabled={submitting || rejectReason.trim().length < 3}
                     className="inline-flex min-h-[40px] items-center rounded bg-red-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50"
                   >
-                    {submitting ? 'Menolak...' : 'Konfirmasi Reject'}
+                    {submitting ? 'Rejecting…' : 'Confirm rejection'}
                   </button>
                   <button
                     type="button"
@@ -295,7 +295,7 @@ export function ProposalReviewCard({
                     }}
                     className="inline-flex min-h-[40px] items-center rounded border border-border-strong bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink"
                   >
-                    Batal
+                                        Cancel
                   </button>
                 </div>
               </form>
@@ -306,7 +306,7 @@ export function ProposalReviewCard({
         <div className="rounded-xl border border-border bg-surface-muted/70 p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-ink-muted">
-              Draf pesan pelanggan
+              Customer message draft
             </span>
             <button
               type="button"
@@ -316,12 +316,12 @@ export function ProposalReviewCard({
               {copiedDraft ? (
                 <>
                   <Check className="h-3 w-3 text-approve" aria-hidden="true" />
-                  <span>Tersalin</span>
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3 w-3" aria-hidden="true" />
-                  <span>Salin</span>
+                  <span>Copy</span>
                 </>
               )}
             </button>
@@ -333,11 +333,11 @@ export function ProposalReviewCard({
 
         {proposal.status === 'REJECTED' && proposal.rejectionReason && (
           <div className="rounded border border-red-300 bg-red-50 p-3 text-xs text-red-900">
-            <div className="font-bold">Alasan Penolakan Supervisor:</div>
+            <div className="font-bold">Supervisor’s reason for rejection:</div>
             <p className="mt-1">{proposal.rejectionReason}</p>
             {proposal.reviewedByEmail && (
               <div className="mt-1 text-[11px] tabular-nums text-red-800">
-                Ditolak oleh {proposal.reviewedByEmail} pada {formatDateTime(proposal.reviewedAt)}
+                Rejected by {proposal.reviewedByEmail} on {formatDateTime(proposal.reviewedAt)}
               </div>
             )}
           </div>
@@ -345,7 +345,7 @@ export function ProposalReviewCard({
 
         {!isSupervisor && proposal.status === 'PENDING_APPROVAL' && (
           <p className="border-t border-border pt-3 text-xs text-ink-muted">
-            Menunggu keputusan Supervisor.
+            Waiting for a supervisor’s decision.
           </p>
         )}
       </div>
