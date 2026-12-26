@@ -660,7 +660,7 @@ export const mockEngine = {
             target.order.items[0];
           const matched =
             item.bomComponents.find((b) =>
-              target.description.toLowerCase().includes('kunci')
+              /kunci|lock|key/.test(target.description.toLowerCase())
                 ? b.code.includes('LCK')
                 : true
             ) ?? item.bomComponents[0];

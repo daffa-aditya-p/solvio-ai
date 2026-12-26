@@ -69,7 +69,7 @@ function PrivateEvidenceThumbnail({
         className="flex h-44 w-full shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-[11px] text-ink-muted"
         aria-label="Loading evidence preview"
       >
-        Memuat...
+        Loading...
       </div>
     );
   }

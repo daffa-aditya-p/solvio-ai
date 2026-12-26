@@ -54,7 +54,7 @@ export function LiveCasePage() {
               <h2 id="live-case-complaint" className="font-bold">Reported issue</h2>
               <p className="mt-2 wrap-anywhere">{detail.description}</p>
               <p className="mt-2 text-sm text-ink-muted">
-                {[detail.orderItem.product?.name, detail.componentName, `${detail.affectedQuantity} unit terdampak`].filter(Boolean).join(' · ')}
+                {[detail.orderItem.product?.name, detail.componentName, `${detail.affectedQuantity} units affected`].filter(Boolean).join(' · ')}
               </p>
               {detail.evidenceRequestNote && <p className="mt-3 text-sm">{detail.evidenceRequestNote}</p>}
             </section>

@@ -93,7 +93,7 @@ export function ContextBomCard({ caseDetail }: { caseDetail: CaseDetail }) {
                         {bom.name}
                         {isAffected && (
                           <span className="ml-2 rounded border border-approve bg-surface px-1.5 py-0.5 text-[10px] font-bold text-approve">
-                            TERDAMPAK
+                            AFFECTED
                           </span>
                         )}
                       </td>

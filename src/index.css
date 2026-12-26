@@ -222,7 +222,7 @@
   .work-rail-note { color: #e3c9a4; }
   .work-rail-action { color: var(--work-light); }
   .work-rail-action:hover, .work-rail-action[aria-expanded='true'] { background: rgb(255 226 184 / .12); }
-  .work-rail nav[aria-label='Navigasi utama'] .work-nav:not([aria-current]):hover { background: rgb(255 226 184 / .12); }
+  .work-rail nav[aria-label='Main navigation'] .work-nav:not([aria-current]):hover { background: rgb(255 226 184 / .12); }
 
   .work-login {
     grid-template-columns: minmax(0, 1fr);

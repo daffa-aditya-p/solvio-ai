@@ -43,7 +43,7 @@ export function ActivityTimeline({ events }: { events: TimelineEvent[] }) {
             Case history
           </h2>
           <p className="mt-0.5 text-xs text-ink-muted">
-            {events.length} aktivitas · Terlama ke terbaru
+            {events.length} activities · Oldest to newest
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export function ActivityTimeline({ events }: { events: TimelineEvent[] }) {
                 <p className="mt-1 leading-relaxed text-ink-muted">{evt.detail}</p>
               )}
               <div className="mt-1.5 text-[11px] text-ink-muted">
-                Aktor: <span className="font-medium text-ink">{evt.actorLabel}</span>
+                Actor: <span className="font-medium text-ink">{evt.actorLabel}</span>
               </div>
             </li>
           ))}
